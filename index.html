@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090a0d">
+<meta name="theme-color" content="#090a0d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="DARK VIB">
 <meta name="description" content="DARK EMPEROR — منصة ذكاء وتحليل رقمي عربية">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>DARK EMPEROR | Command Center</title>
+<link rel="icon" href="/assets/dark-vib-mark.svg" type="image/svg+xml">
+<title>DARK VIB | Command Center</title>
 <style>
 :root{color-scheme:dark;--bg:#090a0d;--surface:#12151b;--surface2:#191d25;--gold:#d8b45a;--gold2:#f0d58b;--red:#a83232;--muted:#9da4b1;--line:#2b303a;--ok:#9bc58b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 82% -10%,#30240e 0,transparent 34%),var(--bg);color:#f5f2e9;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
@@ -22,9 +22,9 @@ body.embed header,body.embed .hero,body.embed .stats,body.embed .footer{display:
 </style>
 </head>
 <body>
-<header><div class="shell top"><div class="brand">DARK EMPEROR<small>GLOBAL INTELLIGENCE PLATFORM</small></div><div class="right"><span class="pill">● واجهة جاهزة للربط</span><button class="hamb" onclick="installApp()">＋ تثبيت</button></div></div></header>
+<header><div class="shell top"><div class="brand">DARK VIB<small>YOUR PERSONAL TIKTOK COMMAND CENTER</small></div><div class="right"><span class="pill">● واجهة جاهزة للربط</span><button class="hamb" onclick="installApp()">＋ تثبيت</button></div></div></header>
 <main class="shell">
-<section class="hero"><div><div class="eyebrow">COMMAND CENTER / الإصدار التأسيسي</div><h1>السيطرة تبدأ من<br>وضوح البيانات.</h1><p>منصة عربية موحدة للبحث والتحليل الرقمي وإدارة التقارير. صُممت لتعمل كتطبيق مستقل على الهاتف والكمبيوتر، ويمكن تضمين وحداتها داخل لوحة DARK EMPEROR الرئيسية.</p><div style="margin-top:14px"><span class="pill">AR / RTL</span> <span class="pill">Mobile First</span> <span class="pill">Privacy by Design</span></div></div><div style="margin-top:16px"><a class="btn" href="./app.html" style="display:inline-block;text-decoration:none">ابدأ الاستخدام السهل ←</a> <a class="btn alt" href="./command-center.html" style="display:inline-block;text-decoration:none;margin-right:8px">مركز الإدارة المتقدم</a></div><div class="seal">♛</div></section>
+<section class="hero"><div><div class="eyebrow">COMMAND CENTER / الإصدار التأسيسي</div><h1>السيطرة تبدأ من<br>وضوح البيانات.</h1><p>منصة عربية موحدة للبحث والتحليل الرقمي وإدارة التقارير. صُممت لتعمل كتطبيق مستقل على الهاتف والكمبيوتر، ويمكن تضمين وحداتها داخل لوحة DARK VIB الرئيسية.</p><div style="margin-top:14px"><span class="pill">AR / RTL</span> <span class="pill">Mobile First</span> <span class="pill">Privacy by Design</span></div></div><div style="margin-top:16px"><a class="btn" href="./app.html" style="display:inline-block;text-decoration:none">ابدأ الاستخدام السهل ←</a> <a class="btn alt" href="./command-center.html" style="display:inline-block;text-decoration:none;margin-right:8px">مركز الإدارة المتقدم</a></div><div class="seal">♛</div></section>
 <section class="stats"><div class="stat"><span>الوحدات الأساسية</span><b>06</b></div><div class="stat"><span>موصلات البيانات الحقيقية</span><b>0</b></div><div class="stat"><span>تقارير محلية محفوظة</span><b id="reportCount">0</b></div><div class="stat"><span>حماية الخصوصية</span><b>مفعّلة</b></div></section>
 <div class="layout"><section class="panel"><div class="section-title"><h2>مركز الوحدات</h2><span class="muted">اختر وحدة للبدء</span></div><div class="modules">
 <button class="module active" data-key="social"><span class="ico">◈</span><strong>Social Intelligence</strong><p>تحليل الحسابات والحضور الرقمي اعتمادًا على المعلومات العامة المسموح بها.</p></button>
@@ -36,7 +36,7 @@ body.embed header,body.embed .hero,body.embed .stats,body.embed .footer{display:
 </div></section><aside class="panel"><h2 id="toolTitle">Social Intelligence</h2><p class="muted" id="toolDesc">أدخل اسم مستخدم أو رابطًا عامًا لإنشاء بطاقة عمل أولية.</p>
 <label class="field" for="query">المدخل</label><input id="query" placeholder="@username أو رابط عام"><label class="field" for="purpose">نوع المعالجة</label><select id="purpose"><option>معاينة ملف عام</option><option>إعداد تقرير</option><option>تجهيز بحث مصادر</option></select>
 <div class="actions"><button class="btn" id="runBtn">إنشاء بطاقة تحليل</button><button class="btn alt" id="clearBtn">مسح</button><button class="btn alt" id="printBtn">طباعة / PDF</button></div><div class="result" id="result" aria-live="polite">جاهز. اكتب المدخل ثم اختر إنشاء بطاقة تحليل. هذه النسخة لا تتصل بعد بمصادر خارجية.</div><div class="notice">تنبيه دقة: النتائج في هذه النسخة محلية وتجريبية فقط. لا يتم استنتاج هوية أو عنوان أو بيانات خاصة من رقم هاتف أو حساب. يلزم ربط واجهات رسمية أو مصادر مرخصة قبل عرض نتائج فعلية.</div></aside></div>
-</main><footer class="footer"><div class="shell">DARK EMPEROR © 2026 · Foundation Build · لا توجد اتصالات خلفية أو نتائج خارجية مفعّلة في هذه النسخة.</div></footer>
+</main><footer class="footer"><div class="shell">DARK VIB © 2026 · Foundation Build · لا توجد اتصالات خلفية أو نتائج خارجية مفعّلة في هذه النسخة.</div></footer>
 <script>
 const descriptions={social:"أدخل اسم مستخدم أو رابطًا عامًا لإنشاء بطاقة عمل أولية.",global:"جهّز موضوع البحث الذي تريد جمع مصادر عامة موثوقة عنه.",business:"أدخل اسم شركة أو علامة تجارية لتحضير ملف أعمال أولي.",phone:"أدخل رقمًا بصيغة دولية لفحص التنسيق فقط؛ لا نكشف هوية مالك رقم خاص.",reports:"أدخل عنوان التقرير أو موضوعه ثم أنشئ مسودة محلية قابلة للطباعة.",admin:"لوحة تأسيسية لمراجعة تصور الاشتراكات والصلاحيات؛ الإدارة الفعلية تحتاج خادمًا آمنًا."};
 const titles={social:"Social Intelligence",global:"Global Search",business:"Business Intelligence",phone:"Phone Intelligence",reports:"Report Engine",admin:"Admin & Subscriptions"};let active="social",reports=Number(localStorage.getItem("de_reports")||0),deferredPrompt=null;document.getElementById("reportCount").textContent=reports;
