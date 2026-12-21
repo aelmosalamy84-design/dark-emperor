@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <radialGradient id="bg"><stop stop-color="#39230c"/><stop offset=".62" stop-color="#111015"/><stop offset="1" stop-color="#050609"/></radialGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0ae"/><stop offset=".28" stop-color="#f6c95e"/><stop offset=".62" stop-color="#a96b17"/><stop offset="1" stop-color="#ffe8a0"/></linearGradient>
+ <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffec9b"/><stop offset=".5" stop-color="#ff9c22"/><stop offset="1" stop-color="#a91e16"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="100" fill="url(#bg)"/>
+<circle cx="256" cy="256" r="220" fill="none" stroke="#9e671d" stroke-width="3" opacity=".8"/>
+<circle cx="256" cy="256" r="205" fill="none" stroke="#f6ce70" stroke-width="1.5" opacity=".55"/>
+<g fill="none" stroke="url(#fire)" stroke-width="13" stroke-linecap="round" filter="url(#glow)">
+ <path d="M92 356 Q35 282 91 190 Q99 247 147 268 Q105 205 151 130 Q148 215 204 237"/>
+ <path d="M420 356 Q477 282 421 190 Q413 247 365 268 Q407 205 361 130 Q364 215 308 237"/>
+</g>
+<g stroke="url(#gold)" stroke-width="10" stroke-linejoin="round" fill="#24170b">
+ <path d="M165 137 L186 68 L238 111 L256 43 L274 111 L326 68 L347 137 L326 158 L186 158Z"/>
+ <path d="M177 135 L205 105 L236 130 L256 81 L276 130 L307 105 L335 135" fill="none" stroke-width="7"/>
+ <path d="M151 157 Q256 190 361 157 L344 183 Q256 215 168 183Z"/>
+</g>
+<g stroke="url(#gold)" stroke-width="8" stroke-linecap="round" fill="none">
+ <path d="M119 390 L393 116 M393 390 L119 116"/>
+ <path d="M106 378 L126 398 M386 108 L406 128 M106 128 L126 108 M386 398 L406 378" stroke-width="5"/>
+</g>
+<text x="256" y="330" text-anchor="middle" font-family="Georgia,serif" font-size="190" font-weight="bold" fill="url(#gold)" stroke="#4b2b0b" stroke-width="4" paint-order="stroke">D</text>
+<path d="M170 365 Q256 403 342 365" fill="none" stroke="url(#gold)" stroke-width="5"/>
+<text x="256" y="438" text-anchor="middle" font-family="Arial,sans-serif" font-size="39" font-weight="900" letter-spacing="5" fill="url(#gold)">DARK VIB</text>
+<path d="M256 455 l10 15 -10 15 -10 -15Z" fill="#d82420" stroke="#f6d477" stroke-width="3"/>
+</svg>
