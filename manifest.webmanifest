@@ -1,13 +1,17 @@
 {
-  "name": "DARK EMPEROR — Global Intelligence Platform",
-  "short_name": "DARK EMPEROR",
+  "id": "/app.html",
+  "name": "DARK VIB — Your TikTok Command Center",
+  "short_name": "DARK VIB",
+  "description": "وكالتك الرقمية لإدارة وتحليل TikTok",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/app.html",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#090a0d",
+  "orientation": "any",
+  "background_color": "#08090c",
   "theme_color": "#090a0d",
-  "description": "منصة عربية للبحث والتحليل الرقمي وإدارة التقارير",
-  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "icons": [
+    {"src": "/assets/dark-vib-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
 }
