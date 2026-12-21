@@ -1,0 +1,13 @@
+{
+  "name": "DARK EMPEROR — Global Intelligence Platform",
+  "short_name": "DARK EMPEROR",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090a0d",
+  "theme_color": "#090a0d",
+  "description": "منصة عربية للبحث والتحليل الرقمي وإدارة التقارير",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
