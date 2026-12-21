@@ -7,6 +7,44 @@
 :root{color-scheme:dark;--bg:#090a0d;--panel:#151922;--line:#303744;--gold:#e4c474;--muted:#aab1bd;--red:#c86b6b;--green:#8bc9a0}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#49351666,transparent 55%),var(--bg);color:#f5f2e9;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}.wrap{max-width:1080px;margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 16px;border-bottom:1px solid var(--line)}.brand{font-weight:950;color:var(--gold);letter-spacing:1px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px}.tag{font-size:10px;border:1px solid #66542e;color:var(--gold);padding:7px 10px;border-radius:20px}.hero{padding:24px 0 14px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--gold)}h1{font-size:clamp(25px,5vw,37px);margin:8px 0}.hint,.hero p{color:var(--muted);font-size:13px;line-height:1.9;margin:0}.heroBox{background:linear-gradient(130deg,#282316,#171a20 65%);border:1px solid #5b4b2d;border-radius:18px;padding:20px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:17px}.stat{background:#0d1118;border:1px solid var(--line);border-radius:12px;padding:12px}.stat b{display:block;color:var(--gold);font-size:20px}.stat span{font-size:10px;color:var(--muted)}.sectionTitle{font-size:16px;margin:22px 0 10px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}.tile{background:linear-gradient(145deg,#1b202a,#11151c);border:1px solid var(--line);border-radius:15px;padding:16px;text-align:right;color:inherit;min-height:130px;cursor:pointer}.tile:active,.tile:hover{border-color:#b38c3e}.ico{font-size:24px;color:var(--gold)}.tile b{display:block;margin:8px 0 4px;font-size:13px}.tile p{margin:0;color:var(--muted);font-size:11px;line-height:1.7}.tile small{display:inline-block;margin-top:9px;color:#d9bd79;font-size:9px}.quick{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.btn,.quick a{display:inline-flex;justify-content:center;align-items:center;text-decoration:none;border:0;border-radius:10px;padding:12px 15px;background:linear-gradient(110deg,#f0d58b,#a77b2a);color:#17130a;font-weight:850;font-size:12px;cursor:pointer}.btn.secondary,.quick a.secondary{background:#202631;color:#eee;border:1px solid #414957}.work{background:linear-gradient(145deg,#1b202a,#11151c);border:1px solid var(--line);border-radius:16px;padding:17px;margin-top:14px}.work h2{font-size:18px;margin:0 0 6px}.field{display:block;margin:16px 0 7px;font-size:12px;color:#e5ddc9}input,select,textarea{width:100%;padding:13px;background:#090c11;border:1px solid #3b4350;border-radius:10px;color:white;font:inherit;font-size:14px}textarea{min-height:95px;resize:vertical}.btn.full{width:100%;margin-top:12px}.result{margin-top:14px;padding:14px;border:1px dashed #705a30;border-radius:11px;background:#0b0e13;color:#e3dfd5;font-size:12px;line-height:1.9;min-height:55px;overflow-wrap:anywhere}.warn{margin-top:14px;padding:12px;border-right:3px solid var(--gold);background:#211c10;border-radius:9px;color:#d7c99e;font-size:11px;line-height:1.8}.status{font-size:10px;color:var(--muted);margin-top:8px}.hidden{display:none!important}.bottom{display:none}.foot{padding:24px 0;text-align:center;color:#737d8b;font-size:10px}
 @media(max-width:680px){.wrap{padding:13px 13px 82px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{min-height:124px;padding:13px}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:18px}.bottom{display:flex;position:fixed;z-index:5;bottom:0;left:0;right:0;background:#10141c;border-top:1px solid #343b47;padding:9px 5px calc(9px + env(safe-area-inset-bottom));justify-content:space-around}.bottom button{background:none;border:0;color:#c7cbd2;font:inherit;font-size:10px;display:grid;gap:4px;justify-items:center}.bottom span{font-size:18px}.bottom button.active{color:var(--gold)}.tag{font-size:9px}}
+
+/* Premium agency finish */
+body{background:radial-gradient(ellipse at 82% 0%,rgba(160,116,43,.19),transparent 34%),radial-gradient(ellipse at 8% 32%,rgba(105,35,42,.13),transparent 30%),#08090c}
+.wrap{max-width:1160px}
+.top{position:relative;padding:14px 0 18px}
+.brand{font-size:19px;text-shadow:0 0 22px #d5a94b44}
+.brand:before{content:"";display:inline-block;width:5px;height:26px;background:linear-gradient(#f3d994,#9c6d22);border-radius:8px;vertical-align:middle;margin-left:10px}
+.tag{background:#211b10;box-shadow:inset 0 0 14px #d5a94b0c}
+.hero{padding-top:27px}
+.heroBox{position:relative;overflow:hidden;padding:clamp(20px,4vw,34px);border-radius:23px;background:linear-gradient(112deg,rgba(39,31,17,.98),rgba(22,25,32,.98) 62%,rgba(30,18,23,.98));box-shadow:0 22px 65px #0008,inset 0 1px #ffffff12}
+.heroBox:after{content:"♛";position:absolute;left:4%;top:4%;font-size:clamp(100px,19vw,210px);line-height:1;color:#e4c4740a;pointer-events:none}
+.heroBox>*{position:relative;z-index:1}
+.heroBox h1{max-width:680px;letter-spacing:-.7px}
+.heroBox p{max-width:600px}
+.quick a{min-height:43px;box-shadow:0 7px 22px #0004;transition:transform .2s,filter .2s}
+.quick a:hover,.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.quick a.secondary{background:#171c25}
+.stats{gap:10px}
+.stat{background:linear-gradient(145deg,#111720,#0b0e13);border-color:#343b47;box-shadow:inset 0 1px #ffffff08}
+.sectionTitle{display:flex;align-items:center;gap:10px;font-size:17px}
+.sectionTitle:before{content:"";width:4px;height:20px;border-radius:4px;background:var(--gold);box-shadow:0 0 12px #e4c47466}
+.grid{gap:13px}
+.tile{position:relative;overflow:hidden;min-height:145px;border-radius:18px;background:linear-gradient(145deg,#1c222d,#11151c 70%);box-shadow:0 10px 28px #0003;transition:transform .2s,border-color .2s,box-shadow .2s}
+.tile:after{content:"";position:absolute;inset:auto -25px -42px auto;width:110px;height:110px;border:1px solid #e4c47412;border-radius:50%;box-shadow:0 0 0 15px #e4c47405,0 0 0 30px #e4c47403;pointer-events:none}
+.tile:hover{transform:translateY(-3px);border-color:#9c793b;box-shadow:0 15px 34px #0006}
+.ico{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#3b301b,#211d16);border:1px solid #80653266;text-shadow:0 0 14px #e4c47477}
+.tile b{font-size:14px}
+.tile small{padding:5px 8px;border:1px solid #67552f66;border-radius:20px;background:#211b10}
+.work{border-radius:19px;box-shadow:0 16px 40px #0005}
+.work h2{color:#f2d894}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#c49b4d;box-shadow:0 0 0 3px #d4ad5420}
+.btn{box-shadow:0 8px 20px #0005}
+.result{border-style:solid;border-color:#4c422d;background:linear-gradient(145deg,#0d1117,#0a0c10)}
+.warn{background:linear-gradient(100deg,#211b10,#17140f)}
+.foot{border-top:1px solid #ffffff0b;margin-top:22px}
+@media(min-width:681px){.wrap{padding:20px 24px}.heroBox{min-height:270px;display:flex;flex-direction:column;justify-content:center}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{min-height:158px}.work{padding:24px}}
+@media(max-width:680px){.heroBox{padding:20px 17px;border-radius:19px}.heroBox h1{font-size:28px;line-height:1.35}.grid{gap:9px}.tile{min-height:137px;border-radius:15px}.ico{width:37px;height:37px;font-size:21px}.bottom{background:rgba(13,16,22,.96);backdrop-filter:blur(16px);box-shadow:0 -8px 30px #0006}.bottom button{min-width:62px}.bottom button.active{font-weight:800}.bottom button.active span{filter:drop-shadow(0 0 7px #e4c47488)}}
+
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand">♛ DARK EMPEROR<small>MY PERSONAL TIKTOK AGENCY</small></div><span class="tag">وكالتي الخاصة</span></header>
