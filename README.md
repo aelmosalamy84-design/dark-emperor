@@ -13,3 +13,10 @@
 
 ## الحالة التقنية
 هذه نسخة Frontend تأسيسية فقط. لا تحتوي حتى الآن على Backend أو قاعدة بيانات مركزية أو تسجيل دخول أو API حقيقية أو اشتراكات مدفوعة. لا تعرض نتائج بحث حقيقية. لا تضع مفاتيح API في الواجهة الأمامية. الخطوة التالية هي إنشاء Backend آمن وربط مزودين رسميين/مرخصين، مع صلاحيات وسجل تدقيق وتشفير.
+
+
+## DARK EMPEROR Executive Command Center
+- New responsive owner dashboard: `command-center.html`.
+- Includes navigation for Social Growth, Data Intelligence, Reports, AI Engineer, Sources, and Admin.
+- Interactive local demo controls are clearly labeled; no external APIs, live account data, or production backend are implied.
+- Open `command-center.html` directly or use the entry link from `index.html`.
