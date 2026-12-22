@@ -73,8 +73,31 @@ export default {
             .bind(crypto.randomUUID(), id, JSON.stringify({ channel: "telegram", chatId: String(chatId) })).run();
           reply = "تم إنشاء مسودة استقبال رقم: " + id + "\\nأكمل وصف الوقائع من لوحة DARK REPORTS.";
         }
-      } else if (messageText !== "/start" && messageText !== "/help") {
-        reply = "استقبلت رسالتك. لإنشاء ملف جديد أرسل /new متبوعًا بالرابط. لا يتم إرسال أي بلاغ تلقائيًا.";
+      } else if (messageText.startsWith("/describe ")) {
+        const parts = messageText.slice(10).trim().split(/\\s+/);
+        const reportId = parts.shift() || "";
+        const description = parts.join(" ").trim();
+        if (!/^[0-9a-f-]{36}$/i.test(reportId) || description.length < 12 || description.length > 3000) {
+          reply = "الصيغة: /describe رقم_المسودة وصف الوقائع (12 إلى 3000 حرف).";
+        } else {
+          const draft = await env.DB.prepare("SELECT result_json FROM reports WHERE id = ? AND report_type = 'telegram_intake'").bind(reportId).first<{ result_json: string | null }>();
+          let intake: Record<string, unknown> = {};
+          try { intake = JSON.parse(draft?.result_json || "{}") as Record<string, unknown>; } catch {}
+          if (!draft || String(intake.chatId || "") !== String(chatId)) {
+            reply = "لم أجد مسودة بهذا الرقم مرتبطة بهذه المحادثة.";
+          } else {
+            const updated = { ...intake, description, stage: "ready_for_human_review", description_received_at: new Date().toISOString() };
+            await env.DB.prepare("UPDATE reports SET result_json = ?, status = 'needs_review' WHERE id = ?")
+              .bind(JSON.stringify(updated), reportId).run();
+            await env.DB.prepare("INSERT INTO audit_events (id, action, resource_type, resource_id, metadata_json) VALUES (?, 'telegram_report_description_added', 'report', ?, ?)")
+              .bind(crypto.randomUUID(), reportId, JSON.stringify({ channel: "telegram", chatId: String(chatId) })).run();
+            reply = "تم إلحاق الوصف بالمسودة بنجاح. الملف الآن بانتظار المراجعة البشرية، ولن يُرسل أي بلاغ تلقائيًا.";
+          }
+        }
+      } else if (messageText === "/start" || messageText === "/help") {
+        reply = "أهلاً بك في DARK REPORTS.\\n/new رابط_TikTok — إنشاء مسودة\\n/describe رقم_المسودة وصف_الوقائع — إكمال الوصف\\nكل الملفات للمراجعة البشرية فقط.";
+      } else {
+        reply = "الأوامر المتاحة: /new رابط_TikTok أو /describe رقم_المسودة وصف_الوقائع. لا يتم إرسال أي بلاغ تلقائيًا.";
       }
       if (!env.TELEGRAM_BOT_TOKEN) return json({ ok: true, warning: "telegram_token_not_configured" }, 200, origin);
       const sent = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/sendMessage", {
