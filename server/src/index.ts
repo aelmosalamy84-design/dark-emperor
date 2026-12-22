@@ -80,6 +80,85 @@ export default {
       return json({ sources: rows.results ?? [] }, 200, origin);
     }
 
+
+    // Agency account registry: metadata only. Never accept passwords, cookies, or session tokens.
+    if (url.pathname === "/api/admin/agency-accounts" && request.method === "GET") {
+      const rows = await env.DB.prepare(
+        "SELECT id, platform, username, platform_account_id, owner_label, agency_label, status, created_at FROM agency_accounts ORDER BY created_at DESC LIMIT 300"
+      ).all();
+      return json({ accounts: rows.results ?? [] }, 200, origin);
+    }
+
+    if (url.pathname === "/api/admin/agency-accounts" && request.method === "POST") {
+      const body = await request.json().catch(() => null) as {
+        platform?: string; username?: string; platformAccountId?: string;
+        ownerLabel?: string; agencyLabel?: string;
+      } | null;
+      if (!body?.username || !body.ownerLabel) return json({ error: "username_and_owner_required" }, 400, origin);
+      const id = crypto.randomUUID();
+      await env.DB.prepare(
+        "INSERT INTO agency_accounts (id, platform, username, platform_account_id, owner_label, agency_label, status) VALUES (?, ?, ?, ?, ?, ?, 'pending_authorization')"
+      ).bind(id, (body.platform || "tiktok").slice(0, 40), body.username.replace(/^@/, "").slice(0, 100),
+        body.platformAccountId?.slice(0, 160) || null, body.ownerLabel.slice(0, 160), body.agencyLabel?.slice(0, 160) || null).run();
+      await env.DB.prepare(
+        "INSERT INTO audit_events (id, action, resource_type, resource_id, metadata_json) VALUES (?, 'agency_account_registered', 'agency_account', ?, ?)"
+      ).bind(crypto.randomUUID(), id, JSON.stringify({ platform: body.platform || "tiktok", username: body.username.slice(0, 100) })).run();
+      return json({ id, status: "pending_authorization" }, 201, origin);
+    }
+
+    if (url.pathname === "/api/admin/account-authorizations" && request.method === "GET") {
+      const rows = await env.DB.prepare(
+        "SELECT id, account_id, scope_text, starts_at, expires_at, status, consent_reference, created_at FROM account_authorizations ORDER BY created_at DESC LIMIT 300"
+      ).all();
+      return json({ authorizations: rows.results ?? [] }, 200, origin);
+    }
+
+    if (url.pathname === "/api/admin/account-authorizations" && request.method === "POST") {
+      const body = await request.json().catch(() => null) as {
+        accountId?: string; scopeText?: string; startsAt?: string; expiresAt?: string; consentReference?: string;
+      } | null;
+      if (!body?.accountId || !body.scopeText || !body.consentReference) {
+        return json({ error: "account_scope_and_consent_reference_required" }, 400, origin);
+      }
+      const account = await env.DB.prepare("SELECT id FROM agency_accounts WHERE id = ?").bind(body.accountId).first();
+      if (!account) return json({ error: "agency_account_not_found" }, 404, origin);
+      const id = crypto.randomUUID();
+      await env.DB.prepare(
+        "INSERT INTO account_authorizations (id, account_id, scope_text, starts_at, expires_at, status, consent_reference) VALUES (?, ?, ?, ?, ?, 'active', ?)"
+      ).bind(id, body.accountId, body.scopeText.slice(0, 2000), body.startsAt || null, body.expiresAt || null, body.consentReference.slice(0, 500)).run();
+      await env.DB.prepare("UPDATE agency_accounts SET status = 'authorized' WHERE id = ?").bind(body.accountId).run();
+      await env.DB.prepare(
+        "INSERT INTO audit_events (id, action, resource_type, resource_id, metadata_json) VALUES (?, 'account_authorization_created', 'account_authorization', ?, ?)"
+      ).bind(crypto.randomUUID(), id, JSON.stringify({ accountId: body.accountId, scopeText: body.scopeText.slice(0, 500), expiresAt: body.expiresAt || null })).run();
+      return json({ id, accountId: body.accountId, status: "active" }, 201, origin);
+    }
+
+    if (url.pathname === "/api/admin/report-account-links" && request.method === "GET") {
+      const rows = await env.DB.prepare(
+        "SELECT l.id, l.report_id, l.account_id, a.username, l.purpose, l.status, l.created_at FROM report_account_links l JOIN agency_accounts a ON a.id = l.account_id ORDER BY l.created_at DESC LIMIT 300"
+      ).all();
+      return json({ links: rows.results ?? [] }, 200, origin);
+    }
+
+    if (url.pathname === "/api/admin/report-account-links" && request.method === "POST") {
+      const body = await request.json().catch(() => null) as { reportId?: string; accountId?: string; purpose?: string } | null;
+      if (!body?.reportId || !body.accountId || !body.purpose) return json({ error: "report_account_and_purpose_required" }, 400, origin);
+      const report = await env.DB.prepare("SELECT id FROM reports WHERE id = ?").bind(body.reportId).first();
+      if (!report) return json({ error: "report_not_found" }, 404, origin);
+      const authorization = await env.DB.prepare(
+        "SELECT id FROM account_authorizations WHERE account_id = ? AND status = 'active' AND (starts_at IS NULL OR starts_at <= CURRENT_TIMESTAMP) AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP) ORDER BY created_at DESC LIMIT 1"
+      ).bind(body.accountId).first();
+      if (!authorization) return json({ error: "active_authorization_required" }, 403, origin);
+      const id = crypto.randomUUID();
+      await env.DB.prepare(
+        "INSERT INTO report_account_links (id, report_id, account_id, authorization_id, purpose, status) VALUES (?, ?, ?, ?, ?, 'review_only')"
+      ).bind(id, body.reportId, body.accountId, authorization.id, body.purpose.slice(0, 1000)).run();
+      await env.DB.prepare(
+        "INSERT INTO audit_events (id, action, resource_type, resource_id, metadata_json) VALUES (?, 'report_account_linked', 'report', ?, ?)"
+      ).bind(crypto.randomUUID(), body.reportId, JSON.stringify({ accountId: body.accountId, linkId: id, authorizationId: authorization.id, status: "review_only" })).run();
+      return json({ id, reportId: body.reportId, accountId: body.accountId, status: "review_only", submission: "manual_by_owner_or_client_only" }, 201, origin);
+    }
+
     if (url.pathname === "/api/admin/overview" && request.method === "GET") {
       try {
         const [reports, sources, jobs] = await Promise.all([
