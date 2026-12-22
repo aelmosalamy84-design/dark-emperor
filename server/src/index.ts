@@ -45,7 +45,44 @@ export default {
       return json({ service: "DARK EMPEROR CORE", status: "online", database, version: "0.1.0" }, 200, origin);
     }
 
-    const auth = request.headers.get("authorization") || "";
+
+    // Telegram webhook: creates report drafts for human review; never submits reports.
+    if (url.pathname === "/api/bot/telegram" && request.method === "POST") {
+      const expected = request.headers.get("x-telegram-bot-api-secret-token") || "";
+      if (!env.TELEGRAM_WEBHOOK_SECRET || !safeEqual(expected, env.TELEGRAM_WEBHOOK_SECRET)) {
+        return json({ error: "unauthorized_webhook" }, 401, origin);
+      }
+      const update = await request.json().catch(() => null) as {
+        message?: { chat?: { id?: number }; text?: string };
+      } | null;
+      const chatId = update?.message?.chat?.id;
+      const messageText = (update?.message?.text || "").trim();
+      if (!chatId || !messageText) return json({ ok: true }, 200, origin);
+      let reply = "أهلاً بك في DARK REPORTS.\\nاستخدم: /new https://رابط-الحساب-أو-الفيديو\\nسيتم إنشاء مسودة للمراجعة البشرية فقط.";
+      if (messageText.startsWith("/new ")) {
+        const subject = messageText.slice(5).trim();
+        if (!/^https?:\\/\\//i.test(subject) || subject.length > 1000) {
+          reply = "الرابط غير صالح. أرسل /new متبوعًا برابط يبدأ بـ https://";
+        } else {
+          const id = crypto.randomUUID();
+          await env.DB.prepare("INSERT INTO reports (id, report_type, subject_ref, status, result_json, board_key) VALUES (?, 'telegram_intake', ?, 'needs_details', ?, 'dark_emperor')")
+            .bind(id, subject, JSON.stringify({ intake: "telegram", chatId: String(chatId), stage: "awaiting_description" })).run();
+          await env.DB.prepare("INSERT INTO audit_events (id, action, resource_type, resource_id, metadata_json) VALUES (?, 'telegram_report_intake_created', 'report', ?, ?)")
+            .bind(crypto.randomUUID(), id, JSON.stringify({ channel: "telegram", chatId: String(chatId) })).run();
+          reply = "تم إنشاء مسودة استقبال رقم: " + id + "\\nأكمل وصف الوقائع من لوحة DARK REPORTS.";
+        }
+      } else if (messageText !== "/start" && messageText !== "/help") {
+        reply = "استقبلت رسالتك. لإنشاء ملف جديد أرسل /new متبوعًا بالرابط. لا يتم إرسال أي بلاغ تلقائيًا.";
+      }
+      if (!env.TELEGRAM_BOT_TOKEN) return json({ ok: true, warning: "telegram_token_not_configured" }, 200, origin);
+      const sent = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/sendMessage", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ chat_id: chatId, text: reply })
+      });
+      if (!sent.ok) return json({ error: "telegram_delivery_failed" }, 502, origin);
+      return json({ ok: true }, 200, origin);
+    }
+\n    const auth = request.headers.get("authorization") || "";
     const supplied = auth.startsWith("Bearer ") ? auth.slice(7) : "";
     if (!env.ADMIN_API_KEY || !safeEqual(supplied, env.ADMIN_API_KEY)) {
       return json({ error: "unauthorized" }, 401, origin);
