@@ -51,6 +51,35 @@ export default {
       return json({ error: "unauthorized" }, 401, origin);
     }
 
+    if (url.pathname === "/api/admin/reports" && request.method === "GET") {
+      const board = url.searchParams.get("board");
+      if (board && !["dark_emperor", "dark_reports_pro"].includes(board)) return json({ error: "invalid_board" }, 400, origin);
+      const query = board
+        ? env.DB.prepare("SELECT id, customer_id, report_type, subject_ref, status, result_json, board_key, created_at FROM reports WHERE board_key = ? ORDER BY created_at DESC LIMIT 200").bind(board)
+        : env.DB.prepare("SELECT id, customer_id, report_type, subject_ref, status, result_json, board_key, created_at FROM reports ORDER BY created_at DESC LIMIT 200");
+      const rows = await query.all();
+      return json({ reports: rows.results ?? [] }, 200, origin);
+    }
+
+    if (url.pathname === "/api/admin/reports" && request.method === "POST") {
+      const body = await request.json().catch(() => null) as { board?: string; customerId?: string; reportType?: string; subjectRef?: string; result?: unknown } | null;
+      if (!body || !["dark_emperor", "dark_reports_pro"].includes(body.board || "") || !body.reportType || !body.subjectRef) {
+        return json({ error: "board_report_type_and_subject_required" }, 400, origin);
+      }
+      const id = crypto.randomUUID();
+      const resultJson = body.result === undefined ? null : JSON.stringify(body.result);
+      await env.DB.prepare("INSERT INTO reports (id, customer_id, report_type, subject_ref, status, result_json, board_key) VALUES (?, ?, ?, ?, 'queued', ?, ?)")
+        .bind(id, body.customerId || null, body.reportType.slice(0, 80), body.subjectRef.slice(0, 1000), resultJson, body.board).run();
+      await env.DB.prepare("INSERT INTO audit_events (id, action, resource_type, resource_id, metadata_json) VALUES (?, 'report_created', 'report', ?, ?)")
+        .bind(crypto.randomUUID(), id, JSON.stringify({ board: body.board, reportType: body.reportType })).run();
+      return json({ id, board: body.board, status: "queued" }, 201, origin);
+    }
+
+    if (url.pathname === "/api/admin/sources" && request.method === "GET") {
+      const rows = await env.DB.prepare("SELECT id, name, category, endpoint, enabled, access_type, terms_url, last_checked_at FROM data_sources ORDER BY category, name").all();
+      return json({ sources: rows.results ?? [] }, 200, origin);
+    }
+
     if (url.pathname === "/api/admin/overview" && request.method === "GET") {
       try {
         const [reports, sources, jobs] = await Promise.all([
