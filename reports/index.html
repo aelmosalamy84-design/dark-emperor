@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a0d"><meta name="description" content="DARK REPORTS — إدارة ملفات البلاغات والأدلة">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="../assets/dark-vib-mark.svg" type="image/svg+xml">
+<title>DARK REPORTS | مركز البلاغات</title>
+<style>
+:root{color-scheme:dark;--bg:#090a0d;--panel:#151922;--line:#303744;--gold:#e4c474;--muted:#aab1bd;--red:#a92d37;--green:#8bc9a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#49351666,transparent 55%),var(--bg);color:#f5f2e9;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}.wrap{max-width:980px;margin:auto;padding:16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:12px 0 17px}.brand{font-weight:950;color:var(--gold);letter-spacing:1px;font-size:20px}.tag,.pill{font-size:11px;border:1px solid #66542e;color:var(--gold);padding:7px 10px;border-radius:20px}.hero{padding:25px 0 14px}.hero h1{font-size:clamp(25px,5vw,36px);margin:7px 0}.muted{color:var(--muted);font-size:13px;line-height:1.9}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0}.stat,.card{background:linear-gradient(145deg,#1b202a,#11151c);border:1px solid var(--line);border-radius:15px;padding:14px}.stat b{display:block;color:var(--gold);font-size:22px}.stat span{font-size:11px;color:var(--muted)}h2{font-size:17px;margin:0 0 12px;color:#f0d58b}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:12px;color:#d7c99e}input,select,textarea{width:100%;padding:12px;background:#090c11;border:1px solid #3b4350;border-radius:10px;color:white;font:inherit;font-size:14px}textarea{min-height:105px;resize:vertical}.btn{border:0;border-radius:10px;padding:12px 16px;background:linear-gradient(110deg,#f0d58b,#a77b2a);color:#17130a;font-weight:850;font-size:12px;cursor:pointer}.btn.secondary{background:#202631;color:#eee;border:1px solid #414957}.row{display:flex;gap:8px;flex-wrap:wrap}.row .btn{flex:1}.notice{margin:14px 0;padding:12px;border-right:3px solid var(--gold);background:#211c10;border-radius:9px;color:#d7c99e;font-size:11px;line-height:1.8}.list{display:grid;gap:9px;margin-top:12px}.item{padding:12px;border:1px solid var(--line);border-radius:11px;background:#10141a;overflow-wrap:anywhere}.item b{color:var(--gold)}.item small{display:block;color:var(--muted);margin-top:5px}.foot{text-align:center;color:#737d8b;font-size:10px;padding:22px 0}.hidden{display:none!important}@media(max-width:600px){.wrap{padding:12px 12px 28px}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}.top{align-items:flex-start}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="brand" id="brand">DARK REPORTS</div><span class="tag">REPORTS APP · PWA</span></header>
+<section class="hero"><div class="muted">DARK EMPEROR / REPORT COMMAND CENTER</div><h1>إدارة ملفات البلاغات والأدلة</h1><p class="muted">أنشئ ملفًا موثقًا، نظّم الأدلة، وجهّز مسودة واضحة للمراجعة البشرية.</p></section>
+<section class="stats"><div class="stat"><span>كل الملفات</span><b id="total">0</b></div><div class="stat"><span>مسودات</span><b id="drafts">0</b></div><div class="stat"><span>مكتملة للمراجعة</span><b id="ready">0</b></div></section>
+<section class="card"><h2>إنشاء ملف بلاغ</h2>
+<div class="field"><label for="subject">رابط الحساب أو الفيديو</label><input id="subject" type="url" placeholder="https://www.tiktok.com/..."></div>
+<div class="field"><label for="kind">نوع البلاغ</label><select id="kind"><option value="مراجعة محتوى">مراجعة محتوى</option><option value="انتحال هوية">انتحال هوية</option><option value="ملكية فكرية">ملكية فكرية</option><option value="أمان الحساب">أمان الحساب</option><option value="أخرى">أخرى</option></select></div>
+<div class="field"><label for="facts">وصف الوقائع والأدلة</label><textarea id="facts" placeholder="اكتب الوقائع بوضوح، وما الأدلة المتاحة، ومتى حدثت..."></textarea></div>
+<div class="field"><label for="evidence">روابط الأدلة الإضافية (اختياري)</label><textarea id="evidence" placeholder="رابط صورة أو فيديو أو مستند..."></textarea></div>
+<div class="row"><button class="btn" id="save">حفظ الملف على هذا الجهاز</button><button class="btn secondary" id="export">تصدير نسخة JSON</button></div>
+<div class="notice">هذه النسخة قابلة للتثبيت وتعمل محليًا على الجهاز. لا ترسل بلاغات إلى TikTok ولا تتصل بعد بقاعدة D1؛ ربط حسابات العملاء بالخادم يحتاج تسجيل دخول آمنًا على الخادم، وليس وضع مفتاح الإدارة داخل التطبيق.</div>
+</section>
+<section class="card" style="margin-top:14px"><h2>ملفات البلاغات المحفوظة</h2><div id="list" class="list muted">لا توجد ملفات بعد.</div></section>
+<footer class="foot">DARK EMPEROR · Reports Application · Human review required</footer>
+</main>
+<script>
+const STORE="dark_emperor_reports_pwa_v1";let records=[];try{records=JSON.parse(localStorage.getItem(STORE)||"[]")}catch{}
+const $=id=>document.getElementById(id);const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brand=new URLSearchParams(location.search).get("brand");if(brand&&/^[a-z0-9 -]{2,28}$/i.test(brand))$("brand").textContent=brand.toUpperCase();
+function render(){$("total").textContent=records.length;$("drafts").textContent=records.filter(x=>x.status==="مسودة").length;$("ready").textContent=records.filter(x=>x.status==="جاهز للمراجعة").length;$("list").innerHTML=records.length?records.map(r=>'<article class="item"><b>'+esc(r.kind)+'</b><small>'+esc(r.subject)+'</small><small>'+esc(r.createdAt)+' · '+esc(r.status)+'</small><p>'+esc(r.facts)+'</p></article>').join(""):"لا توجد ملفات بعد."}
+$("save").onclick=()=>{const subject=$("subject").value.trim(),facts=$("facts").value.trim();if(!/^https?:\/\//i.test(subject)){alert("أدخل رابطًا صحيحًا يبدأ بـ https://");return}if(facts.length<12){alert("اكتب وصفًا كافيًا للوقائع والأدلة.");return}records.unshift({id:crypto.randomUUID(),subject,kind:$("kind").value,facts,evidence:$("evidence").value.trim(),status:"مسودة",createdAt:new Date().toISOString()});localStorage.setItem(STORE,JSON.stringify(records));render();$("facts").value="";$("evidence").value="";alert("تم حفظ الملف محليًا على هذا الجهاز.")};
+$("export").onclick=()=>{const blob=new Blob([JSON.stringify(records,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="dark-reports-export.json";a.click();URL.revokeObjectURL(url)};
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));render();
+</script></body></html>
