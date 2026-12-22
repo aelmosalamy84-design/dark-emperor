@@ -2,6 +2,8 @@ export interface Env {
   DB: D1Database;
   ADMIN_API_KEY: string;
   ALLOWED_ORIGIN?: string;
+  TELEGRAM_BOT_TOKEN?: string;
+  TELEGRAM_WEBHOOK_SECRET?: string;
 }
 
 const json = (data: unknown, status = 200, origin = "*") =>
@@ -61,7 +63,7 @@ export default {
       let reply = "أهلاً بك في DARK REPORTS.\\nاستخدم: /new https://رابط-الحساب-أو-الفيديو\\nسيتم إنشاء مسودة للمراجعة البشرية فقط.";
       if (messageText.startsWith("/new ")) {
         const subject = messageText.slice(5).trim();
-        if (!/^https?:\\/\\//i.test(subject) || subject.length > 1000) {
+        if (!/^https?:\/\//i.test(subject) || subject.length > 1000) {
           reply = "الرابط غير صالح. أرسل /new متبوعًا برابط يبدأ بـ https://";
         } else {
           const id = crypto.randomUUID();
@@ -82,7 +84,8 @@ export default {
       if (!sent.ok) return json({ error: "telegram_delivery_failed" }, 502, origin);
       return json({ ok: true }, 200, origin);
     }
-\n    const auth = request.headers.get("authorization") || "";
+
+    const auth = request.headers.get("authorization") || "";
     const supplied = auth.startsWith("Bearer ") ? auth.slice(7) : "";
     if (!env.ADMIN_API_KEY || !safeEqual(supplied, env.ADMIN_API_KEY)) {
       return json({ error: "unauthorized" }, 401, origin);
