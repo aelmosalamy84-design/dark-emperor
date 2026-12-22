@@ -13,3 +13,6 @@ ALLOWED_ORIGIN = "https://falling-mud-fa53.aelmosalamy84.workers.dev"
 
 # Add ADMIN_API_KEY as an encrypted secret in Cloudflare.
 # Never commit real API keys, tokens, or passwords.
+# Configure as encrypted secrets, not plaintext vars:
+# npx wrangler secret put TELEGRAM_BOT_TOKEN
+# npx wrangler secret put TELEGRAM_WEBHOOK_SECRET
