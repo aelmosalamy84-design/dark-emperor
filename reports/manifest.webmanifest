@@ -1,0 +1,17 @@
+{
+  "id": "/reports/",
+  "name": "DARK REPORTS — Reports Command Center",
+  "short_name": "DARK REPORTS",
+  "description": "تطبيق DARK لإدارة ملفات البلاغات والأدلة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090a0d",
+  "theme_color": "#090a0d",
+  "icons": [
+    {"src": "../assets/dark-vib-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
