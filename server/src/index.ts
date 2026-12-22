@@ -60,7 +60,7 @@ export default {
       const chatId = update?.message?.chat?.id;
       const messageText = (update?.message?.text || "").trim();
       if (!chatId || !messageText) return json({ ok: true }, 200, origin);
-      let reply = "أهلاً بك في DARK REPORTS.\\nاستخدم: /new https://رابط-الحساب-أو-الفيديو\\nسيتم إنشاء مسودة للمراجعة البشرية فقط.";
+      let reply = "أهلاً بك في DARK REPORTS.\nاستخدم: /new https://رابط-الحساب-أو-الفيديو\nسيتم إنشاء مسودة للمراجعة البشرية فقط.";
       if (messageText.startsWith("/new ")) {
         const subject = messageText.slice(5).trim();
         if (!/^https?:\/\//i.test(subject) || subject.length > 1000) {
@@ -71,10 +71,10 @@ export default {
             .bind(id, subject, JSON.stringify({ intake: "telegram", chatId: String(chatId), stage: "awaiting_description" })).run();
           await env.DB.prepare("INSERT INTO audit_events (id, action, resource_type, resource_id, metadata_json) VALUES (?, 'telegram_report_intake_created', 'report', ?, ?)")
             .bind(crypto.randomUUID(), id, JSON.stringify({ channel: "telegram", chatId: String(chatId) })).run();
-          reply = "تم إنشاء مسودة استقبال رقم: " + id + "\\nأكمل وصف الوقائع من لوحة DARK REPORTS.";
+          reply = "تم إنشاء مسودة استقبال رقم: " + id + "\nأكمل وصف الوقائع من لوحة DARK REPORTS.";
         }
       } else if (messageText.startsWith("/describe ")) {
-        const parts = messageText.slice(10).trim().split(/\\s+/);
+        const parts = messageText.slice(10).trim().split(/\s+/);
         const reportId = parts.shift() || "";
         const description = parts.join(" ").trim();
         if (!/^[0-9a-f-]{36}$/i.test(reportId) || description.length < 12 || description.length > 3000) {
@@ -95,7 +95,7 @@ export default {
           }
         }
       } else if (messageText === "/start" || messageText === "/help") {
-        reply = "أهلاً بك في DARK REPORTS.\\n/new رابط_TikTok — إنشاء مسودة\\n/describe رقم_المسودة وصف_الوقائع — إكمال الوصف\\nكل الملفات للمراجعة البشرية فقط.";
+        reply = "أهلاً بك في DARK REPORTS.\n/new رابط_TikTok — إنشاء مسودة\n/describe رقم_المسودة وصف_الوقائع — إكمال الوصف\nكل الملفات للمراجعة البشرية فقط.";
       } else {
         reply = "الأوامر المتاحة: /new رابط_TikTok أو /describe رقم_المسودة وصف_الوقائع. لا يتم إرسال أي بلاغ تلقائيًا.";
       }
