@@ -9,7 +9,7 @@ database_id = "REPLACE_WITH_D1_DATABASE_ID"
 migrations_dir = "migrations"
 
 [vars]
-ALLOWED_ORIGIN = "https://falling-mud-fa53.aelmosalamy84.workers.dev"
+ALLOWED_ORIGIN = "*"
 
 # Add ADMIN_API_KEY as an encrypted secret in Cloudflare.
 # Never commit real API keys, tokens, or passwords.
