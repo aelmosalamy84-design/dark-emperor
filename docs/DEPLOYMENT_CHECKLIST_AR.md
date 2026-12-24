@@ -1,65 +1,68 @@
-# DARK EMPEROR — خطوات تفعيل الخادم والربط
+# DARK EMPEROR — خطوات تفعيل النشر السحابي
 
-هذه الخطوات هي الحد الفاصل بين ملفات المشروع المنشورة على GitHub وبين Backend يعمل فعليًا. لا تعتبر الخدمة متصلة قبل نجاح اختبار الصحة وظهور قاعدة البيانات connected.
+## ما أصبح مجهزًا في المستودع
+- واجهة الموقع وملفات PWA.
+- وحدة `dark-app-report.html` مع manifest مستقل.
+- Cloudflare Worker في `server/` وقاعدة D1 ومigrations.
+- Workflow لنشر الموقع على Cloudflare Pages.
+- Workflow مستقل لتطبيق migrations ونشر Worker.
 
-## 1) إعداد D1 مرة واحدة
+## 1) إنشاء قاعدة D1
+1. افتح Cloudflare Dashboard.
+2. اختر Workers & Pages ثم D1 SQL Database.
+3. أنشئ قاعدة باسم `dark-emperor-db`.
+4. انسخ Database ID (معرّف UUID) واحتفظ به.
 
-من Cloudflare Dashboard افتح Workers & Pages ثم D1 SQL Database وأنشئ قاعدة باسم `dark-emperor-db`. انسخ Database ID وضعه بدل `REPLACE_WITH_D1_DATABASE_ID` في `server/wrangler.toml`.
+## 2) إنشاء Cloudflare API Token
+أنشئ API Token مخصصًا للمشروع وبصلاحيات الحساب اللازمة:
+- Cloudflare Pages: Edit.
+- Workers Scripts: Edit.
+- D1: Edit.
 
-## 2) نشر قاعدة البيانات
+لا تستخدم Global API Key. لا ترسل التوكن في المحادثة أو تضعه داخل ملفات المستودع.
 
-افتح Terminal داخل مجلد `server` في المستودع ثم نفّذ:
+## 3) إضافة GitHub Actions Secrets
+افتح المستودع ثم Settings → Secrets and variables → Actions → New repository secret.
+أضف الأسماء التالية كما هي:
 
+| Secret name | القيمة |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | Cloudflare API Token الذي أنشأته |
+| `CLOUDFLARE_ACCOUNT_ID` | Account ID من Cloudflare |
+| `CLOUDFLARE_D1_DATABASE_ID` | Database ID لقاعدة `dark-emperor-db` |
+| `ADMIN_API_KEY` | مفتاح عشوائي طويل لا يقل عن 32 حرفًا |
+
+أنشئ مفتاح المدير محليًا في جهازك مثلًا باستخدام:
 ```bash
-npx wrangler d1 migrations apply dark-emperor-db --remote
+openssl rand -hex 32
 ```
+أدخل الناتج مباشرة في GitHub Secret باسم `ADMIN_API_KEY`. لا ترسله هنا ولا تحفظه في HTML أو JavaScript أو Git.
 
-راجع أن Migration رقم `0001_init.sql` تم تطبيقها بنجاح.
+## 4) تشغيل نشر الموقع
+بعد إضافة أول 3 أسرار، افتح GitHub → Actions → Deploy DARK EMPEROR website to Cloudflare Pages → Run workflow.
+سينشئ الـWorkflow مشروع Pages باسم `dark-emperor` إذا لم يكن موجودًا ثم ينشر ملفات الواجهة. عنوان الموقع المتوقع يكون على نطاق `pages.dev` ويظهر في سجل تشغيل الـWorkflow.
 
-## 3) إضافة مفتاح المدير ونشر Worker
+## 5) تشغيل نشر الخادم
+بعد إضافة الأسرار الأربعة، افتح GitHub → Actions → Deploy DARK EMPEROR to Cloudflare → Run workflow.
+سيقوم الـWorkflow بتطبيق migrations على D1، وتعيين `ADMIN_API_KEY` كـWorker encrypted secret، ثم نشر Worker.
 
-أنشئ قيمة طويلة وعشوائية لمفتاح المدير، ثم نفّذ داخل مجلد `server`:
-
-```bash
-npx wrangler secret put ADMIN_API_KEY
-npx wrangler deploy
-```
-
-ألصق قيمة المفتاح في موجه Wrangler فقط. لا تضعها في GitHub أو ملفات المشروع أو صور الشاشة أو رسائل المحادثة.
-
-## 4) اختبار الخدمة
-
-افتح عنوان Worker الذي يظهر بعد النشر وأضف إليه:
-
+## 6) اختبار الاتصال
+بعد نجاح النشر، افتح عنوان Worker الذي يظهر في سجل النشر ثم أضف:
 ```
 /api/health
 ```
-
 النتيجة المطلوبة:
 - `status: online`
 - `database: connected`
 
-إذا ظهرت `database: unavailable` فتوقف وراجع D1 binding وDatabase ID وتطبيق migration.
+إذا ظهرت `database: unavailable`، توقف وراجع D1 binding وDatabase ID ونتيجة migrations.
 
-## 5) ربط مركز القيادة
+## 7) حدود النسخة الحالية
+- واجهة DARK APP REPORT تحفظ بياناتها محليًا في المتصفح، ولم يتم ربطها بعد بمزامنة D1.
+- API الحالية محمية بمفتاح مدير واحد؛ لا توجد بعد مصادقة عملاء أو موظفين أو عزل multi-tenant production.
+- لا توجد بوابة دفع أو اشتراكات حقيقية.
+- لا يوجد تكامل TikTok API أو إرسال بلاغات تلقائي.
+- لا تدخل بيانات عملاء حقيقية قبل تنفيذ المصادقة والصلاحيات والمزامنة الآمنة ومراجعة الأمان.
 
-افتح مركز القيادة `command-center.html` بعد نشر الواجهة، وفي بطاقة **ربط DARK EMPEROR CORE API**:
-1. ضع عنوان Worker الخاص بـ `dark-emperor-core`.
-2. اضغط **فحص الاتصال**.
-3. أدخل `ADMIN_API_KEY` في خانة المفتاح واضغط **تحميل ملخص الإدارة**.
-
-المفتاح يبقى في ذاكرة الصفحة فقط ولا تحفظه في المتصفح. امسح الخانة وأغلق الصفحة بعد الانتهاء. لا تستخدم لوحة الإدارة مع عملاء حقيقيين قبل إضافة تسجيل دخول وصلاحيات مستخدمين ومراجعة أمنية.
-
-## ملاحظة نشر الواجهة
-
-ملفات مركز القيادة موجودة في جذر المستودع. تأكد أن إعداد Cloudflare Pages/Workers Static Assets ينشر ملفات الجذر، وأن `command-center.html` متاح على نفس النطاق المتوقع. إعداد Worker API مستقل عن نشر الواجهة.
-
-## ما لا يزال غير مفعّل
-
-- تسجيل الدخول وOAuth للعملاء.
-- بوابة الدفع والاشتراكات الفعلية.
-- موصلات TikTok أو مصادر البيانات.
-- بوت Telegram والـWebhook.
-- تشغيل وكيل AI أو تنفيذ تغييرات تلقائيًا.
-
-كل هذه عناصر لاحقة؛ لا تعرضها للعملاء على أنها تعمل قبل تنفيذها واختبارها.
+## ملاحظة CORS
+إعداد Worker الحالي يسمح بطلبات CORS من الواجهة باستخدام Bearer key. بعد معرفة عنوان Pages النهائي، يُفضّل استبدال `ALLOWED_ORIGIN = "*"` في `server/wrangler.toml` بعنوان موقعك الدقيق وإعادة نشر Worker.
