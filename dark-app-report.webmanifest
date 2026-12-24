@@ -1,0 +1,22 @@
+{
+  "id": "./dark-app-report.html",
+  "name": "DARK APP REPORT — DARK EMPEROR",
+  "short_name": "DARK REPORT",
+  "description": "إدارة ملفات الحالات والأدلة ومسودات البلاغات",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./dark-app-report.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090a0d",
+  "theme_color": "#090a0d",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
