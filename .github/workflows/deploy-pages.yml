@@ -10,6 +10,7 @@ on:
       - "app.html"
       - "admin.html"
       - "command-center.html"
+      - "workspace.html"
       - "dark-reports-pro.html"
       - "dark-app-report.html"
       - "*.webmanifest"
@@ -51,7 +52,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .pages-dist
-          cp index.html app.html admin.html command-center.html dark-reports-pro.html dark-app-report.html dark-app-report.webmanifest manifest.webmanifest icon.svg .pages-dist/
+          cp index.html app.html admin.html command-center.html workspace.html dark-reports-pro.html dark-app-report.html dark-app-report.webmanifest manifest.webmanifest icon.svg .pages-dist/
           cp -R assets .pages-dist/assets
           touch .pages-dist/.nojekyll
 
