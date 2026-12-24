@@ -15,6 +15,11 @@
 هذه نسخة Frontend تأسيسية فقط. لا تحتوي حتى الآن على Backend أو قاعدة بيانات مركزية أو تسجيل دخول أو API حقيقية أو اشتراكات مدفوعة. لا تعرض نتائج بحث حقيقية. لا تضع مفاتيح API في الواجهة الأمامية. الخطوة التالية هي إنشاء Backend آمن وربط مزودين رسميين/مرخصين، مع صلاحيات وسجل تدقيق وتشفير.
 
 
+## DARK APP REPORT — case management MVP
+- Open `dark-app-report.html` for the Arabic-first case and evidence workspace.
+- Homepage link added in `index.html`.
+- Scope and production limitations: `docs/DARK_APP_REPORT_MVP_AR.md`.
+
 ## DARK EMPEROR Executive Command Center
 - New responsive owner dashboard: `command-center.html`.
 - Includes navigation for Social Growth, Data Intelligence, Reports, AI Engineer, Sources, and Admin.
