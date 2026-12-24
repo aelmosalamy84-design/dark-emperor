@@ -25,3 +25,7 @@
 - Includes navigation for Social Growth, Data Intelligence, Reports, AI Engineer, Sources, and Admin.
 - Interactive local demo controls are clearly labeled; no external APIs, live account data, or production backend are implied.
 - Open `command-center.html` directly or use the entry link from `index.html`.
+
+
+## DARK AI ENGINEER
+- Engineering workflow, permission boundaries, security requirements, and implementation roadmap: `docs/AI_ENGINEER_OPERATING_MODEL_AR.md`.
