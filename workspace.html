@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090a0d"><title>DARK EMPEROR | Workspace</title>
+<style>
+:root{color-scheme:dark;--bg:#090b10;--panel:#151922;--line:#303744;--gold:#e0bd68;--muted:#a3adbb;--green:#80d6a1;--red:#df8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#44351c55,transparent 55%),var(--bg);color:#f3f1e9;font-family:system-ui,Tahoma,Arial,sans-serif}.wrap{max-width:980px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:16px}.brand{color:var(--gold);font-weight:800;letter-spacing:1px}.status{font-size:11px;color:var(--green);border:1px solid #315c46;padding:7px 10px;border-radius:20px}.hero{padding:30px 0 18px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--gold)}h1{font-size:clamp(24px,5vw,36px);margin:8px 0}.muted{color:var(--muted);font-size:13px;line-height:1.9}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:linear-gradient(145deg,#191e28,#11151c);border:1px solid var(--line);border-radius:14px;padding:16px}.card h2{font-size:14px;margin:0 0 12px}.metric{font-size:26px;font-weight:800;color:var(--gold);margin:8px 0}.feed{display:grid;gap:10px}.item{padding:11px;border:1px solid var(--line);border-radius:9px;font-size:12px;line-height:1.7}.item small{display:block;color:var(--muted);margin-top:3px}.log{max-height:340px;overflow:auto}.btn{background:#282113;border:1px solid #80662e;color:#f4e8ca;padding:9px 13px;border-radius:9px;cursor:pointer}.warning{color:#e8c986}.done{color:var(--green)}@media(max-width:650px){.grid{grid-template-columns:1fr}.wrap{padding:15px}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="brand">♛ DARK EMPEROR / WORKSPACE</div><div class="status" id="status">● جاهز لاستقبال المهام</div></header>
+<section class="hero"><div class="eyebrow" id="eyebrow">INDEPENDENT MODULE</div><h1 id="title">مساحة العمل</h1><p class="muted" id="description">هذه النافذة مستقلة ومتزامنة مع مركز القيادة عبر قناة اتصال محلية بين تبويبات نفس الموقع.</p></section>
+<div class="grid">
+<section class="card"><h2>حالة الوحدة</h2><div class="metric" id="metric">جاهز</div><p class="muted" id="detail">بانتظار أمر من DARK AI ENGINEER.</p></section>
+<section class="card"><h2>آخر نتيجة</h2><div id="result" class="muted">لم يتم تشغيل مهمة بعد.</div></section>
+<section class="card"><h2>سجل التنفيذ</h2><div class="feed log" id="log"><div class="item">تم فتح مساحة العمل المستقلة.<small>اتصال محلي بين تبويبات نفس الموقع.</small></div></div></section>
+<section class="card"><h2>حدود التشغيل</h2><p class="muted">هذه النسخة تنسّق المهام المحلية وتعرض نتائجها. لا تدّعي اتصالًا بخدمات TikTok أو Cloudflare أو GitHub ما لم يتم إعدادها واختبارها. لا يتم إرسال بلاغات أو تنفيذ تغييرات إنتاجية تلقائيًا.</p><button class="btn" id="back">العودة إلى لوحة القيادة</button></section>
+</div></main>
+<script>
+const modules={
+ social:{title:"DARK SOCIAL GROWTH",label:"إدارة الحسابات والنمو",desc:"إدارة سجلات الحسابات وخطط المحتوى ومؤشرات النمو. قراءة البيانات الخارجية تتطلب تفويضًا وموصلًا رسميًا."},
+ data:{title:"DARK DATA INTELLIGENCE",label:"استخبارات البيانات",desc:"تنظيم طلبات البحث والتحقق من المصادر العامة والمرخصة وتسجيل مستوى الثقة."},
+ reports:{title:"DARK REPORT INTELLIGENCE",label:"البلاغات والتقارير",desc:"تجهيز ملفات الحالات والأدلة للمراجعة البشرية؛ لا يوجد إرسال تلقائي أو جماعي."},
+ engineer:{title:"DARK AI CHIEF ENGINEER",label:"المهندس التقني AI",desc:"تنسيق خطة العمل ومراجعة الجاهزية. تنفيذ الكود الفعلي يحتاج اتصالًا مخولًا بمستودع التطوير."},
+ sources:{title:"DARK SOURCE CONNECTOR",label:"المصادر والموصلات",desc:"فحص إعدادات الموصلات وحالة التفويض؛ لا تُعرض أي خدمة كمتصلة دون فحص حقيقي."},
+ admin:{title:"DARK ADMIN & SUBSCRIPTIONS",label:"الإدارة والاشتراكات",desc:"إدارة هيكل العملاء والأدوار والاشتراكات. لا تُستخدم بيانات عملاء حقيقية قبل المصادقة والعزل."}
+};
+const params=new URLSearchParams(location.search),id=params.get("module")||"social",mod=modules[id]||modules.social;
+document.title="DARK EMPEROR | "+mod.title;document.getElementById("title").textContent=mod.title;document.getElementById("eyebrow").textContent=mod.label.toUpperCase();document.getElementById("description").textContent=mod.desc;
+const channel=typeof BroadcastChannel!=="undefined"?new BroadcastChannel("dark-emperor-command-bus"):null;
+const statusEl=document.getElementById("status"),metric=document.getElementById("metric"),detail=document.getElementById("detail"),result=document.getElementById("result"),log=document.getElementById("log");
+function logLine(title,sub){const el=document.createElement("div");el.className="item";el.textContent=title;const sm=document.createElement("small");sm.textContent=sub;el.appendChild(sm);log.prepend(el)}
+function send(message){if(channel)channel.postMessage(message)}
+function localCheck(){
+ const count=(key)=>{try{return JSON.parse(localStorage.getItem(key)||"[]").length}catch{return 0}};
+ const data={
+  social:{value:count("dark_accounts"),message:"فحص محلي لسجل الحسابات. إحصاءات TikTok الحية غير متاحة دون API مفوض."},
+  data:{value:count("dark_searches"),message:"فحص محلي لسجلات البحث. لم يتم جلب بيانات من الإنترنت."},
+  reports:{value:count("dark_cases"),message:"فحص محلي لمسودات الحالات. كل حالة تتطلب مراجعة بشرية قبل أي تقديم."},
+  engineer:{value:count("dark_proposals"),message:"فحص محلي لمقترحات التطوير. لم يتم تعديل الكود أو نشر إصدار."},
+  sources:{value:0,message:"لا توجد موصلات خارجية مؤكدة الاتصال في هذه النسخة."},
+  admin:{value:0,message:"لوحة الإدارة تحتاج مصادقة متعددة المستخدمين وربط D1 قبل الاستخدام الإنتاجي."}
+ };
+ return data[id]||{value:0,message:"تم الفحص المحلي."};
+}
+async function runTask(task){
+ statusEl.textContent="● جارٍ تنفيذ المهمة";metric.textContent="جارٍ";detail.textContent=task.title;logLine("بدأت المهمة: "+task.title,"رقم المهمة: "+task.taskId);
+ await new Promise(resolve=>setTimeout(resolve,350));
+ const check=localCheck();metric.textContent=String(check.value);detail.textContent=check.message;result.textContent=check.message;statusEl.textContent="● اكتمل الفحص المحلي";logLine("اكتملت المهمة","النتيجة محلية فقط؛ لا يوجد تنفيذ خارجي مؤكد.");
+ send({type:"TASK_RESULT",runId:task.runId,taskId:task.taskId,module:id,status:"completed_local",message:check.message,value:check.value});
+}
+if(channel){
+ channel.onmessage=event=>{
+  const m=event.data||{};
+  if(m.type==="PING"&&m.module===id)send({type:"READY",module:id,tabId:crypto.randomUUID()});
+  if(m.type==="RUN_TASK"&&m.module===id)runTask(m);
+  if(m.type==="SYNC_STATUS")send({type:"MODULE_STATUS",module:id,status:"ready"});
+ };
+ const announce=()=>send({type:"READY",module:id,tabId:crypto.randomUUID()});
+ announce();setTimeout(announce,600);setTimeout(announce,1800);
+}else{statusEl.textContent="● قناة التبويبات غير مدعومة";detail.textContent="افتح المنصة بمتصفح حديث يدعم BroadcastChannel."}
+document.getElementById("back").onclick=()=>location.href="command-center.html";
+</script></body></html>
