@@ -51,7 +51,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.wrap{max-width:
 <script>
 const $=id=>document.getElementById(id);\nconst KEY='dark_app_report_repo_v1',blank={accounts:[],reports:[],intel:[],events:[]};let db=read(),draft=null;
 const AI_KEY='dark_app_report_ai_enabled';let aiEnabled=localStorage.getItem(AI_KEY)==='1';
-function renderAiToggle(){const b=$('aiToggle');if(!b)return;b.textContent='الذكاء الاصطناعي: '+(aiEnabled?'شغال':'مقفول');b.setAttribute('aria-pressed',String(aiEnabled));$('aiState').textContent=aiEnabled?'وضع AI مطلوب — اتصال الخادم غير مهيأ بعد':'وضع القوالب اليدوية';$('aiNotice').textContent=aiEnabled?'تم تشغيل وضع الذكاء الاصطناعي من لوحة التحكم. محرك AI الفعلي لن يبدأ التحليل حتى توصيل مفتاح OpenAI على Cloudflare ونشر نقطة API الآمنة.':'الذكاء الاصطناعي متوقف. يمكنك تشغيله أو إيقافه في أي وقت؛ القوالب اليدوية تظل متاحة.';}
+function renderAiToggle(){const b=$('aiToggle');if(!b)return;b.textContent='الذكاء الاصطناعي: '+(aiEnabled?'شغال':'مقفول');b.setAttribute('aria-pressed',String(aiEnabled));$('aiState').textContent=aiEnabled?'وضع AI مطلوب — اتصال الخادم غير مهيأ بعد':'وضع القوالب اليدوية';$('aiNotice').textContent=aiEnabled?'وضع الذكاء الاصطناعي مفعّل. هذا المفتاح يتحكم في مهام AI فقط ولا يعطّل أي وظيفة أخرى؛ محرك AI الفعلي ينتظر توصيل الخادم.':'الذكاء الاصطناعي متوقف فقط. جميع وظائف التطبيق واللوحة والحسابات والبلاغات والنسخ تظل متاحة.';}
 
 function read(){try{return {...blank,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return structuredClone(blank)}}
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
@@ -69,7 +69,7 @@ const ar='إلى فريق دعم TikTok،\nأطلب مراجعة '+target+' ال
 const en='Hello TikTok Support,\nI am requesting a review of the '+(target==='حساب'?'account':'video')+' at: '+url+'\nInitial concern: '+reason+'.\nFacts and evidence provided: '+evidence+'\nPlease review the content under the Community Guidelines and take appropriate action if a violation is confirmed. This statement is based on the information described above.';
 $('draftAr').value=ar;$('draftEn').value=en;$('draftArLabel').classList.toggle('hidden',$('rLang').value==='en');$('draftEnLabel').classList.toggle('hidden',$('rLang').value==='ar');$('draftBox').classList.remove('hidden');draft={url,evidence,reason,target,ar,en};return true}
  $('aiToggle').onclick=()=>{aiEnabled=!aiEnabled;localStorage.setItem(AI_KEY,aiEnabled?'1':'0');renderAiToggle();event('تغيير حالة الذكاء الاصطناعي',aiEnabled?'تشغيل':'إيقاف');persist()};
-$('draftBtn').onclick=()=>{if(aiEnabled){alert('وضع الذكاء الاصطناعي مفعّل، لكن محرك AI غير موصول بالخادم حتى الآن. لن أقدّم لك قالبًا عاديًا على أنه تحليل AI. يلزم إعداد OPENAI_API_KEY كـ Cloudflare Secret ونشر واجهة التحليل الآمنة أولًا.');return}buildDraft()};
+$('draftBtn').onclick=()=>{buildDraft()};
 $('reportForm').onsubmit=e=>{e.preventDefault();if(!buildDraft())return;const accountId=$('rAccount').value;db.reports.unshift({id:'DARK-'+crypto.randomUUID().slice(0,8).toUpperCase(),...draft,accountId,status:'مسودة',created:new Date().toLocaleString('ar-EG')});event('حفظ ملف بلاغ',draft.url);draft=null;persist();alert('تم حفظ الحالة كمسودة غير مرسلة.')};
 $('copyAr').onclick=()=>copy($('draftAr').value);$('copyEn').onclick=()=>copy($('draftEn').value);
 function copy(v){navigator.clipboard?.writeText(v).then(()=>alert('تم النسخ')).catch(()=>alert('تعذر النسخ؛ حدّد النص وانسخه يدويًا'))}
