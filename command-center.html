@@ -95,4 +95,5 @@ async function runDarkAll(){
 }
 if(DARK_BUS)DARK_BUS.onmessage=event=>{const m=event.data||{};if(m.type==="READY"&&DARK_MODULES.includes(m.module))DARK_READY.add(m.module)};
 document.getElementById("runAllBtn").addEventListener("click",runDarkAll);
-</script></body></html>
+</script><script src="./portal-nav.js"></script>
+</body></html>
