@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090a0d"><meta name="description" content="DARK APP REPORT — مركز تجهيز ومراجعة البلاغات">
-<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">
+<link rel="manifest" href="./dark-app-report.webmanifest"><link rel="icon" href="./icon.svg">
 <title>DARK APP REPORT | DARK EMPEROR</title>
 <style>
 :root{color-scheme:dark;--bg:#090a0d;--p:#151922;--p2:#1d222c;--line:#343b49;--gold:#e4c474;--red:#a92d3b;--muted:#aab1bd;--green:#91c9a0}
@@ -49,7 +49,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.wrap{max-width:
 <footer>DARK EMPEROR © 2026 · DARK APP REPORT · Evidence first, human review always.</footer>
 </div>
 <script>
-const KEY='dark_app_report_repo_v1',blank={accounts:[],reports:[],intel:[],events:[]};let db=read(),draft=null;
+const $=id=>document.getElementById(id);\nconst KEY='dark_app_report_repo_v1',blank={accounts:[],reports:[],intel:[],events:[]};let db=read(),draft=null;
 function read(){try{return {...blank,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return structuredClone(blank)}}
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
 function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
