@@ -27,4 +27,5 @@ $('addS').onclick=()=>{let name=$('sn').value.trim(),end=$('se').value;if(!name|
 $('ai').onclick=()=>{d.ai=!d.ai;log('تفضيل الذكاء الاصطناعي',d.ai?'تشغيل':'إيقاف');save();msg('تم تغيير التفضيل المحلي فقط')};
 $('backup').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.href=u;a.download='dark-emperor-admin-backup.json';a.click();URL.revokeObjectURL(u)};
 $('reset').onclick=()=>{if(!confirm('مسح جميع بيانات لوحة الإدارة من هذا المتصفح؟'))return;localStorage.removeItem(K);d={...blank};draw();msg('تم مسح البيانات المحلية')};draw();
-</script></body></html>
+</script><script src="./portal-nav.js"></script>
+</body></html>
