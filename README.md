@@ -43,3 +43,9 @@
 - D1 migration: `server/migrations/0002_job_queue_indexes.sql`.
 - API contract and limits: `docs/JOB_QUEUE_API_AR.md`.
 - This is persistent job intake only: no worker/consumer executes queued jobs yet; no TikTok reporting is automated.
+
+
+## التنقل الموحد
+- تمت إضافة `portal-nav.js` كشريط تنقل موحد يربط الصفحة الرئيسية ومركز القيادة ولوحة الإدارة ومركز البلاغات ومساحة المهندس.
+- يتم تحميل الشريط في صفحات الوحدات، ويُنسخ ضمن حزمة Cloudflare Pages بواسطة Workflow النشر.
+- هذا الربط يوحّد الوصول بين الواجهات، ولا يعني أن التخزين المحلي أصبح قاعدة بيانات مشتركة أو أن محرك AI أصبح متصلًا.
