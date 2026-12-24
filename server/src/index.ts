@@ -235,6 +235,47 @@ export default {
       }
     }
 
+    // Durable job queue: enqueue and inspect work; execution is intentionally separate.
+    if (url.pathname === "/api/admin/jobs" && request.method === "GET") {
+      const status = url.searchParams.get("status");
+      const allowedStatuses = ["queued", "running", "completed", "failed", "cancelled"];
+      if (status && !allowedStatuses.includes(status)) return json({ error: "invalid_status" }, 400, origin);
+      const query = status
+        ? env.DB.prepare("SELECT id, job_type, status, input_json, result_json, created_at, updated_at FROM jobs WHERE status = ? ORDER BY created_at DESC LIMIT 200").bind(status)
+        : env.DB.prepare("SELECT id, job_type, status, input_json, result_json, created_at, updated_at FROM jobs ORDER BY created_at DESC LIMIT 200");
+      const rows = await query.all();
+      return json({ jobs: rows.results ?? [] }, 200, origin);
+    }
+
+    if (url.pathname === "/api/admin/jobs" && request.method === "POST") {
+      const body = await request.json().catch(() => null) as { jobType?: string; input?: unknown } | null;
+      const allowedTypes = ["public_profile_analysis", "data_import_validate", "report_draft_prepare", "source_health_check"];
+      if (!body?.jobType || !allowedTypes.includes(body.jobType)) return json({ error: "unsupported_job_type" }, 400, origin);
+      const inputJson = JSON.stringify(body.input ?? {});
+      if (inputJson.length > 12000) return json({ error: "job_input_too_large" }, 413, origin);
+      const id = crypto.randomUUID();
+      await env.DB.prepare(
+        "INSERT INTO jobs (id, job_type, status, input_json, result_json, created_at, updated_at) VALUES (?, ?, 'queued', ?, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
+      ).bind(id, body.jobType, inputJson).run();
+      await env.DB.prepare(
+        "INSERT INTO audit_events (id, action, resource_type, resource_id, metadata_json) VALUES (?, 'job_enqueued', 'job', ?, ?)"
+      ).bind(crypto.randomUUID(), id, JSON.stringify({ jobType: body.jobType })).run();
+      return json({ id, jobType: body.jobType, status: "queued", execution: "not_started" }, 201, origin);
+    }
+
+    const cancelJobMatch = url.pathname.match(/^\\/api\\/admin\\/jobs\\/([0-9a-f-]{36})\\/cancel$/i);
+    if (cancelJobMatch && request.method === "POST") {
+      const id = cancelJobMatch[1];
+      const result = await env.DB.prepare(
+        "UPDATE jobs SET status = 'cancelled', updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'queued'"
+      ).bind(id).run();
+      if (!result.meta?.changes) return json({ error: "job_not_found_or_not_cancellable" }, 409, origin);
+      await env.DB.prepare(
+        "INSERT INTO audit_events (id, action, resource_type, resource_id, metadata_json) VALUES (?, 'job_cancelled', 'job', ?, '{}')"
+      ).bind(crypto.randomUUID(), id).run();
+      return json({ id, status: "cancelled" }, 200, origin);
+    }
+
     if (url.pathname === "/api/admin/ai/proposals" && request.method === "POST") {
       const body = await request.json().catch(() => null) as { title?: string; description?: string; risk?: string } | null;
       if (!body?.title || !body.description) return json({ error: "title_and_description_required" }, 400, origin);
