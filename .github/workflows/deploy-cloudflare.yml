@@ -25,6 +25,8 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
+      ADMIN_API_KEY: ${{ secrets.ADMIN_API_KEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,10 +35,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -n "${CLOUDFLARE_API_TOKEN}" || { echo "Missing GitHub secret: CLOUDFLARE_API_TOKEN"; exit 1; }
-          test -n "${CLOUDFLARE_ACCOUNT_ID}" || { echo "Missing GitHub secret: CLOUDFLARE_ACCOUNT_ID"; exit 1; }
-          if grep -q "REPLACE_WITH_D1_DATABASE_ID" wrangler.toml; then
-            echo "Replace the D1 database_id placeholder in server/wrangler.toml before deployment."
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_D1_DATABASE_ID ADMIN_API_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "Missing GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+          if ! [[ "$CLOUDFLARE_D1_DATABASE_ID" =~ ^[0-9a-fA-F-]{36}$ ]]; then
+            echo "CLOUDFLARE_D1_DATABASE_ID does not look like a D1 UUID."
+            exit 1
+          fi
+          if [ "${#ADMIN_API_KEY}" -lt 32 ]; then
+            echo "ADMIN_API_KEY must contain at least 32 characters."
             exit 1
           fi
 
@@ -45,8 +55,23 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Prepare deployment config
+        shell: bash
+        run: |
+          set -euo pipefail
+          sed "s/REPLACE_WITH_D1_DATABASE_ID/$CLOUDFLARE_D1_DATABASE_ID/" wrangler.toml > wrangler.ci.toml
+          grep -q "$CLOUDFLARE_D1_DATABASE_ID" wrangler.ci.toml
+
       - name: Apply D1 migrations
-        run: npx --yes wrangler@4 d1 migrations apply dark-emperor-db --remote
+        run: npx --yes wrangler@4 d1 migrations apply dark-emperor-db --remote --config wrangler.ci.toml
+
+      - name: Set encrypted Worker admin secret
+        shell: bash
+        run: printf '%s' "$ADMIN_API_KEY" | npx --yes wrangler@4 secret put ADMIN_API_KEY --config wrangler.ci.toml
 
       - name: Deploy Worker
-        run: npx --yes wrangler@4 deploy
+        run: npx --yes wrangler@4 deploy --config wrangler.ci.toml
+
+      - name: Remove temporary config
+        if: always()
+        run: rm -f wrangler.ci.toml
