@@ -36,3 +36,10 @@
 - The command center includes **تشغيل الكل** to open the six workspaces and coordinate a sequential local readiness pass over a same-origin BroadcastChannel.
 - Each workspace returns a task result to the command center; missing tabs, blocked pop-ups, or timeouts are reported instead of being marked successful.
 - Current orchestration is browser-local and demonstrative: it does not yet execute remote API jobs, deploy code, fetch TikTok data, or submit reports. Those require the deployed backend, authenticated connectors, and explicit owner approval for production actions.
+
+
+## Durable job queue API (MVP)
+- Authenticated endpoints to enqueue, inspect, and cancel queued jobs are available under `/api/admin/jobs`.
+- D1 migration: `server/migrations/0002_job_queue_indexes.sql`.
+- API contract and limits: `docs/JOB_QUEUE_API_AR.md`.
+- This is persistent job intake only: no worker/consumer executes queued jobs yet; no TikTok reporting is automated.
