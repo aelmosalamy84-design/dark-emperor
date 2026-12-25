@@ -2,9 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090a0d"><meta name="description" content="DARK APP REPORT — مركز تجهيز ومراجعة البلاغات">
+<meta name="theme-color" content="#090a0d"><meta name="description" content="DARK REPORTS ALL — مركز تجهيز ومراجعة البلاغات">
 <link rel="manifest" href="./dark-app-report.webmanifest"><link rel="icon" href="./icon.svg">
-<title>DARK APP REPORT | DARK EMPEROR</title>
+<title>DARK REPORTS ALL | DARK EMPEROR</title>
 <style>
 :root{color-scheme:dark;--bg:#090a0d;--p:#151922;--p2:#1d222c;--line:#343b49;--gold:#e4c474;--red:#a92d3b;--muted:#aab1bd;--green:#91c9a0}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 82% -10%,#411a21 0,transparent 35%),var(--bg);color:#f5f2e9;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
@@ -18,7 +18,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.wrap{max-width:
 @media(max-width:720px){.s8,.s4,.s6{grid-column:span 12}.stats{grid-template-columns:repeat(2,1fr)}.wrap{padding:12px}.item{align-items:flex-start;flex-direction:column}.item .actions{width:100%}.top{align-items:flex-start}.tag{font-size:9px}}
 </style></head>
 <body><div class="wrap">
-<header class="top"><div class="brand">DARK APP REPORT<small>DARK EMPEROR · CASE MANAGEMENT</small></div><div style="display:grid;gap:7px;justify-items:end"><span class="tag">مركز تجهيز ومراجعة البلاغات</span><button type="button" class="btn gold" id="aiToggle" aria-pressed="false">الذكاء الاصطناعي: مقفول</button><small id="aiState" class="muted">وضع القوالب اليدوية</small></div></header>
+<header class="top"><div class="brand">DARK REPORTS ALL<small>DARK EMPEROR · CASE MANAGEMENT</small></div><div style="display:grid;gap:7px;justify-items:end"><span class="tag">مركز تجهيز ومراجعة البلاغات</span><button type="button" class="btn gold" id="aiToggle" aria-pressed="false">الذكاء الاصطناعي: مقفول</button><small id="aiState" class="muted">وضع القوالب اليدوية</small></div></header>
 <section class="hero"><div class="eyebrow">EVIDENCE FIRST · HUMAN REVIEW</div><h1>كل حالة موثقة. وكل خطوة مسجلة.</h1><p class="muted">إدارة الحسابات، حفظ الوقائع والأدلة، وصياغة مسودات الشكاوى بالعربية والإنجليزية. هذه النسخة لا ترسل بلاغات تلقائيًا ولا تدّعي الوصول إلى بيانات خاصة.</p></section>
 <nav class="tabs"><button class="tab active" data-tab="home">الرئيسية</button><button class="tab" data-tab="accounts">الحسابات</button><button class="tab" data-tab="new">تجهيز بلاغ</button><button class="tab" data-tab="intelligence">المؤشرات</button><button class="tab" data-tab="history">السجل والنسخ الاحتياطي</button></nav>
 <section id="home" class="view active">
@@ -46,7 +46,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.wrap{max-width:
 <div class="card"><h2>النسخ الاحتياطي والسجل</h2><div class="actions"><button class="btn primary" id="exportBtn">تصدير JSON</button><label class="file">استيراد JSON<input type="file" id="importFile" accept="application/json"></label></div><p class="muted">البيانات الحالية محفوظة محليًا في المتصفح على هذا الجهاز. احتفظ بنسخة احتياطية آمنة.</p><div id="eventList" class="list"></div></div>
 <div class="notice">هذه الصفحة واجهة MVP محلية. لم يتم تفعيل تسجيل دخول أو مزامنة سحابية أو صلاحيات موظفين أو قاعدة بيانات مشتركة. لا تدخل كلمات مرور TikTok أو Cookies أو رموز جلسات أو مفاتيح API.</div>
 </section>
-<footer>DARK EMPEROR © 2026 · DARK APP REPORT · Evidence first, human review always.</footer>
+<footer>DARK EMPEROR © 2026 · DARK REPORTS ALL · Evidence first, human review always.</footer>
 </div>
 <script>
 const $=id=>document.getElementById(id);\nconst KEY='dark_app_report_repo_v1',blank={accounts:[],reports:[],intel:[],events:[]};let db=read(),draft=null;
