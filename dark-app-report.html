@@ -49,7 +49,8 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.wrap{max-width:
 <footer>DARK EMPEROR © 2026 · DARK REPORTS ALL · Evidence first, human review always.</footer>
 </div>
 <script>
-const $=id=>document.getElementById(id);\nconst KEY='dark_app_report_repo_v1',blank={accounts:[],reports:[],intel:[],events:[]};let db=read(),draft=null;
+const $=id=>document.getElementById(id);
+const KEY='dark_app_report_repo_v1',blank={accounts:[],reports:[],intel:[],events:[]};let db=read(),draft=null;
 const AI_KEY='dark_app_report_ai_enabled';let aiEnabled=localStorage.getItem(AI_KEY)==='1';
 function renderAiToggle(){const b=$('aiToggle');if(!b)return;b.textContent='الذكاء الاصطناعي: '+(aiEnabled?'شغال':'مقفول');b.setAttribute('aria-pressed',String(aiEnabled));$('aiState').textContent=aiEnabled?'وضع AI مطلوب — اتصال الخادم غير مهيأ بعد':'وضع القوالب اليدوية';$('aiNotice').textContent=aiEnabled?'وضع الذكاء الاصطناعي مفعّل. هذا المفتاح يتحكم في مهام AI فقط ولا يعطّل أي وظيفة أخرى؛ محرك AI الفعلي ينتظر توصيل الخادم.':'الذكاء الاصطناعي متوقف فقط. جميع وظائف التطبيق واللوحة والحسابات والبلاغات والنسخ تظل متاحة.';}
 
