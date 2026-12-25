@@ -64,7 +64,21 @@ $('accountForm').onsubmit=e=>{e.preventDefault();const name=$('aName').value.tri
 $('aSearch').oninput=renderAccounts;
 function renderAccounts(){const q=($('aSearch').value||'').toLowerCase();$('accountList').innerHTML=db.accounts.filter(a=>(a.name+a.type).toLowerCase().includes(q)).map(a=>'<div class="item"><div><strong>'+esc(a.name)+'</strong><small>'+esc(a.type)+' · '+esc(a.url||'لا يوجد رابط')+' · '+esc(a.consent||'لا يوجد مرجع تفويض')+'</small></div><div class="actions"><button class="btn" onclick="removeAccount(\''+a.id+'\')">حذف</button></div></div>').join('')||'<div class="empty">لا توجد حسابات مسجلة.</div>';$('rAccount').innerHTML='<option value="">بدون ربط</option>'+db.accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join('')}
 window.removeAccount=id=>{if(!confirm('حذف الحساب من السجل؟'))return;const a=db.accounts.find(x=>x.id===id);db.accounts=db.accounts.filter(x=>x.id!==id);event('حذف حساب',a?.name||id);persist()};
+function classifyEvidence(text){
+ const t=(text||'').toLowerCase();
+ const rules=[
+  {label:'انتحال شخصية',words:['انتحال','ينتحل','حساب مزور','منتحل','impersonat','pretend']},
+  {label:'تحرش أو مضايقة',words:['تنمر','مضايقة','تحرش','شتم','سب','إهانة','تهديد','ابتزاز','harass','bully','insult','threat','blackmail']},
+  {label:'تهديد أو عنف',words:['عنف','قتل','دم','سلاح','ضرب','violence','kill','weapon','gore']},
+  {label:'احتيال أو تضليل',words:['نصب','احتيال','نصاب','سرقة','مزيف','وهمي','scam','fraud','fake','phishing','مضلل','اشاعة','إشاعة']},
+  {label:'انتهاك خصوصية',words:['خصوصية','بيانات شخصية','عنوان منزلي','رقم هاتفي','نشر معلوماتي','doxx','private information']},
+  {label:'حقوق ملكية فكرية',words:['حقوق ملكية','حقوق نشر','سرقة محتوى','copyright','trademark','intellectual property']}
+ ];
+ const ranked=rules.map(r=>({label:r.label,score:r.words.reduce((n,w)=>n+(t.includes(w.toLowerCase())?1:0),0)})).sort((a,b)=>b.score-a.score);
+ return ranked[0]&&ranked[0].score>0?ranked[0].label:null;
+}
 function buildDraft(){const url=$('rUrl').value.trim(),evidence=$('rEvidence').value.trim(),reason=$('rReason').value,target=$('rTarget').value;if(!url||!/^https:\/\/([a-z0-9-]+\.)*tiktok\.com\//i.test(url)||evidence.length<12){alert('أدخل رابطًا صحيحًا ووصفًا واضحًا للوقائع.');return false}
+const suggested=classifyEvidence(evidence);if(suggested){reason=suggested;$('rReason').value=suggested;}
 const ar='إلى فريق دعم TikTok،\nأطلب مراجعة '+target+' المرتبط بالرابط التالي: '+url+'\nالتصنيف المبدئي: '+reason+'.\nالوقائع والأدلة التي أقدمها: '+evidence+'\nأرجو التحقق من المحتوى وفق إرشادات المجتمع واتخاذ الإجراء المناسب إذا ثبتت مخالفة. هذه الإفادة مبنية على المعلومات الموضحة أعلاه.';
 const en='Hello TikTok Support,\nI am requesting a review of the '+(target==='حساب'?'account':'video')+' at: '+url+'\nInitial concern: '+reason+'.\nFacts and evidence provided: '+evidence+'\nPlease review the content under the Community Guidelines and take appropriate action if a violation is confirmed. This statement is based on the information described above.';
 $('draftAr').value=ar;$('draftEn').value=en;$('draftArLabel').classList.toggle('hidden',$('rLang').value==='en');$('draftEnLabel').classList.toggle('hidden',$('rLang').value==='ar');$('draftBox').classList.remove('hidden');draft={url,evidence,reason,target,ar,en};return true}
