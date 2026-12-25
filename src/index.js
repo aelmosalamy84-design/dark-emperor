@@ -30,7 +30,7 @@ export default {async fetch(req,env){
  const user=await auth(req,env);if(!user)return json({error:"يلزم تسجيل الدخول."},401,origin);
  if(path==="/api/me")return json({user},200,origin);
  if(path==="/api/analyze"&&req.method==="POST"){
-  const {url,evidence}=await req.json();if(!/^https:\\/\\/([^/]+\\.)?tiktok\\.com\\//i.test(url||"")||!evidence||evidence.length<12)return json({error:"أدخل رابط TikTok صحيحاً ووصفاً كافياً للأدلة."},400,origin);
+  const {url,evidence}=await req.json();let validTikTok=false;try{const parsedUrl=new URL(url||"");validTikTok=parsedUrl.protocol==="https:"&&(parsedUrl.hostname==="tiktok.com"||parsedUrl.hostname.endsWith(".tiktok.com"))}catch{}if(!validTikTok||!evidence||evidence.length<12)return json({error:"أدخل رابط TikTok صحيحاً ووصفاً كافياً للأدلة."},400,origin);
   if(!env.AI)return json({error:"لم يتم ربط Cloudflare Workers AI بعد."},503,origin);
   const prompt="حلل وصف واقعة ومحتوى عام على TikTok بحياد. لا تفترض مخالفة دون دليل. أعد JSON فقط بمفاتيح category, confidence, rationale, evidence_gaps, complaint_draft, human_review_required. الفئات المقترحة: harassment, bullying, hateful_conduct, unclear. إذا لم تدعم الأدلة تصنيفاً واضحاً فاختر unclear ولا تخترع ادعاءات. الوصف: "+evidence+" الرابط: "+url;
   const result=await env.AI.run("@cf/meta/llama-3.1-8b-instruct",{messages:[{role:"system",content:"أنت مساعد فرز ومراجعة أدلة. لا تنشئ اتهامات غير مثبتة. أخرج JSON صالحاً فقط."},{role:"user",content:prompt}],max_tokens:700});
