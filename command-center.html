@@ -51,7 +51,7 @@ const DARK_TABS={};const DARK_READY=new Set();let DARK_ACTIVE_RUN=null;
 function darkNotify(message){notify(message)}
 function openDarkWorkspace(moduleId){
  if(!DARK_MODULES.includes(moduleId))return;
- const url="workspace.html?module="+encodeURIComponent(moduleId);
+ const url=moduleId==="reports"?"reports/index.html":"workspace.html?module="+encodeURIComponent(moduleId);
  const tab=window.open(url,"dark-emperor-"+moduleId);
  if(tab){DARK_TABS[moduleId]=tab;darkNotify("تم فتح مساحة "+(labels[moduleId]||moduleId)+" في تبويب مستقل.");}
  else darkNotify("المتصفح منع فتح التبويب. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.");
