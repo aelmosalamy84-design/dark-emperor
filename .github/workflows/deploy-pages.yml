@@ -58,17 +58,18 @@ jobs:
           set -euo pipefail
           DB_NAME="dark-emperor-db"
           DB_LIST="$(npx --yes wrangler@4 d1 list --json)"
-          DB_ID="$(printf '%s' "$DB_LIST" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s);const x=a.find(v=>v.name==="dark-emperor-db");if(x)process.stdout.write(x.uuid||x.database_id||"")})')"
+          DB_ID="$(printf '%s' "$DB_LIST" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const p=JSON.parse(s);const a=Array.isArray(p)?p:(p.result||p.databases||[]);const x=a.find(v=>v.name==="dark-emperor-db"||v.database_name==="dark-emperor-db");if(x)process.stdout.write(x.uuid||x.database_id||"")})')"
           if [ -z "$DB_ID" ]; then
-            CREATE_OUT="$(npx --yes wrangler@4 d1 create "$DB_NAME" --location weur 2>&1)"
+            CREATE_OUT="$(npx --yes wrangler@4 d1 create "$DB_NAME" --location weur 2>&1 || true)"
             printf '%s\n' "$CREATE_OUT"
-            DB_ID="$(printf '%s' "$CREATE_OUT" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const m=s.match(/"database_id"\\s*:\\s*"([^"]+)"/);if(m)process.stdout.write(m[1])})')"
+            DB_ID="$(printf '%s' "$CREATE_OUT" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const m=s.match(/"database_id"\s*:\s*"([^"]+)"/);if(m)process.stdout.write(m[1])})')"
           fi
           test -n "$DB_ID" || { echo "Could not obtain D1 database ID"; exit 1; }
-          node -e 'const fs=require("fs");const c={"$schema":"node_modules/wrangler/config-schema.json","name":"dark-emperor","pages_build_output_dir":".pages-dist","compatibility_date":"2026-12-24","d1_databases":[{"binding":"DB","database_name":"dark-emperor-db","database_id":process.env.DB_ID}],"ai":{"binding":"AI"}};fs.writeFileSync("wrangler.jsonc",JSON.stringify(c,null,2)+"\\n")'
+          export DB_ID
+          node -e 'const fs=require("fs");const c={"$schema":"node_modules/wrangler/config-schema.json","name":"dark-emperor","pages_build_output_dir":".pages-dist","compatibility_date":"2026-12-24","d1_databases":[{"binding":"DB","database_name":"dark-emperor-db","database_id":process.env.DB_ID}],"ai":{"binding":"AI"}};fs.writeFileSync("wrangler.jsonc",JSON.stringify(c,null,2)+"\n")'
           npx --yes wrangler@4 d1 execute "$DB_NAME" --remote --file=migrations/0001_schema.sql
           SECRET_LIST="$(npx --yes wrangler@4 pages secret list --project-name=dark-emperor 2>/dev/null || true)"
-          if ! printf '%s' "$SECRET_LIST" | grep -q '"name"[[:space:]]*:[[:space:]]*"JWT_SECRET"'; then
+          if ! printf '%s' "$SECRET_LIST" | grep -q 'JWT_SECRET'; then
             JWT_SECRET="$(openssl rand -hex 48)"
             printf '%s' "$JWT_SECRET" | npx --yes wrangler@4 pages secret put JWT_SECRET --project-name=dark-emperor
             unset JWT_SECRET
