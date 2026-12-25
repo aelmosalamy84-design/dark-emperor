@@ -77,7 +77,7 @@ function classifyEvidence(text){
  const ranked=rules.map(r=>({label:r.label,score:r.words.reduce((n,w)=>n+(t.includes(w.toLowerCase())?1:0),0)})).sort((a,b)=>b.score-a.score);
  return ranked[0]&&ranked[0].score>0?ranked[0].label:null;
 }
-function buildDraft(){const url=$('rUrl').value.trim(),evidence=$('rEvidence').value.trim(),reason=$('rReason').value,target=$('rTarget').value;if(!url||!/^https:\/\/([a-z0-9-]+\.)*tiktok\.com\//i.test(url)||evidence.length<12){alert('أدخل رابطًا صحيحًا ووصفًا واضحًا للوقائع.');return false}
+function buildDraft(){const url=$('rUrl').value.trim(),evidence=$('rEvidence').value.trim();let reason=$('rReason').value;const target=$('rTarget').value;if(!url||!/^https:\/\/([a-z0-9-]+\.)*tiktok\.com\//i.test(url)||evidence.length<12){alert('أدخل رابطًا صحيحًا ووصفًا واضحًا للوقائع.');return false}
 const suggested=classifyEvidence(evidence);if(suggested){reason=suggested;$('rReason').value=suggested;}
 const ar='إلى فريق دعم TikTok،\nأطلب مراجعة '+target+' المرتبط بالرابط التالي: '+url+'\nالتصنيف المبدئي: '+reason+'.\nالوقائع والأدلة التي أقدمها: '+evidence+'\nأرجو التحقق من المحتوى وفق إرشادات المجتمع واتخاذ الإجراء المناسب إذا ثبتت مخالفة. هذه الإفادة مبنية على المعلومات الموضحة أعلاه.';
 const en='Hello TikTok Support,\nI am requesting a review of the '+(target==='حساب'?'account':'video')+' at: '+url+'\nInitial concern: '+reason+'.\nFacts and evidence provided: '+evidence+'\nPlease review the content under the Community Guidelines and take appropriate action if a violation is confirmed. This statement is based on the information described above.';
