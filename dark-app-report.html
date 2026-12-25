@@ -31,7 +31,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.wrap{max-width:
 <section id="new" class="view">
 <div class="grid"><div class="card s8"><h2>إنشاء ملف بلاغ جديد</h2><form id="reportForm">
 <div class="field"><label>رابط الحساب أو الفيديو</label><input id="rUrl" type="url" required placeholder="https://www.tiktok.com/..."></div>
-<div class="row"><div class="field"><label>نوع الهدف</label><select id="rTarget"><option>حساب</option><option>فيديو</option></select></div><div class="field"><label>التصنيف المبدئي</label><select id="rReason"><option>انتحال شخصية</option><option>تحرش أو مضايقة</option><option>تهديد أو عنف</option><option>احتيال أو تضليل</option><option>انتهاك خصوصية</option><option>حقوق ملكية فكرية</option><option>غير محدد — يحتاج مراجعة</option></select></div></div>
+<div class="row"><div class="field"><label>نوع الهدف</label><select id="rTarget"><option>حساب</option><option>فيديو</option></select></div><div class="field"><label>التصنيف المبدئي</label><select id="rReason"><option>انتحال الشخصية</option><option>التنمر والمضايقة</option><option>خطاب الكراهية</option><option>العنف والمحتوى الخطير</option><option>الاحتيال والنصب</option><option>سلامة القاصرين</option><option>محتوى غير لائق / للبالغين</option><option>معلومات مضللة</option><option>أنشطة غير قانونية</option><option>سبام وسلوك مضلل</option><option>انتهاك الخصوصية</option><option>حقوق الملكية الفكرية</option><option>غير محدد — يحتاج مراجعة</option></select></div></div>
 <div class="row"><div class="field"><label>لغة المسودة</label><select id="rLang"><option value="both">العربية والإنجليزية</option><option value="ar">العربية</option><option value="en">English</option></select></div><div class="field"><label>الحساب المرتبط (اختياري)</label><select id="rAccount"><option value="">بدون ربط</option></select></div></div>
 <div class="field"><label>وصف الوقائع والأدلة المتاحة</label><textarea id="rEvidence" required placeholder="صف ما حدث بدقة. اذكر ما شاهدته بنفسك، وروابط الأدلة، وأي سياق ضروري. لا تضف استنتاجات غير مثبتة."></textarea></div>
 <div class="actions"><button type="button" class="btn gold" id="draftBtn">إنشاء مسودة للمراجعة</button><button type="submit" class="btn primary">حفظ ملف الحالة</button></div></form></div>
@@ -68,12 +68,18 @@ window.removeAccount=id=>{if(!confirm('حذف الحساب من السجل؟'))r
 function classifyEvidence(text){
  const t=(text||'').toLowerCase();
  const rules=[
-  {label:'انتحال شخصية',words:['انتحال','ينتحل','حساب مزور','منتحل','impersonat','pretend']},
-  {label:'تحرش أو مضايقة',words:['تنمر','مضايقة','تحرش','شتم','سب','إهانة','تهديد','ابتزاز','harass','bully','insult','threat','blackmail']},
-  {label:'تهديد أو عنف',words:['عنف','قتل','دم','سلاح','ضرب','violence','kill','weapon','gore']},
-  {label:'احتيال أو تضليل',words:['نصب','احتيال','نصاب','سرقة','مزيف','وهمي','scam','fraud','fake','phishing','مضلل','اشاعة','إشاعة']},
-  {label:'انتهاك خصوصية',words:['خصوصية','بيانات شخصية','عنوان منزلي','رقم هاتفي','نشر معلوماتي','doxx','private information']},
-  {label:'حقوق ملكية فكرية',words:['حقوق ملكية','حقوق نشر','سرقة محتوى','copyright','trademark','intellectual property']}
+  {label:'التنمر والمضايقة',words:['تنمر','مضايقة','تحرش','شتم','سب','اهانة','إهانة','تهديد','ابتزاز','harass','bully','insult','threat','blackmail']},
+  {label:'خطاب الكراهية',words:['كراهية','عنصري','عنصرية','طائفي','تحريض','hate','racist','racism']},
+  {label:'العنف والمحتوى الخطير',words:['عنف','قتل','دم','سلاح','ضرب','إرهاب','ارهاب','violence','kill','weapon','gore']},
+  {label:'الاحتيال والنصب',words:['نصب','احتيال','نصاب','سرقة','مزيف','وهمي','ربح سريع','scam','fraud','fake','phishing']},
+  {label:'انتحال الشخصية',words:['انتحال','ينتحل','حساب مزور','منتحل','impersonat','pretend']},
+  {label:'سلامة القاصرين',words:['قاصر','طفل','أطفال','اطفال','مراهق','minor','child','underage']},
+  {label:'محتوى غير لائق / للبالغين',words:['اباحي','إباحي','عري','جنسي','فاضح','nude','porn','sexual','explicit']},
+  {label:'معلومات مضللة',words:['كذب','اشاعة','إشاعة','مضلل','شائعات','misinfo','rumor','hoax']},
+  {label:'أنشطة غير قانونية',words:['مخدرات','حشيش','تجارة ممنوعة','غير قانوني','drugs','illegal','gambling','قمار']},
+  {label:'سبام وسلوك مضلل',words:['سبام','مزعج','إعلان','اعلان','بوت','spam','bot']},
+  {label:'انتهاك الخصوصية',words:['خصوصية','بيانات شخصية','عنوان منزلي','رقم هاتفي','نشر معلوماتي','doxx','private information']},
+  {label:'حقوق الملكية الفكرية',words:['حقوق ملكية','حقوق نشر','سرقة محتوى','copyright','trademark','intellectual property']}
  ];
  const ranked=rules.map(r=>({label:r.label,score:r.words.reduce((n,w)=>n+(t.includes(w.toLowerCase())?1:0),0)})).sort((a,b)=>b.score-a.score);
  return ranked[0]&&ranked[0].score>0?ranked[0].label:null;
