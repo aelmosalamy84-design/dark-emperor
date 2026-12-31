@@ -62,7 +62,7 @@ jobs:
           for (const file of ['app.html', 'index.html', 'admin.html', 'command-center.html', 'workspace.html', 'dark-reports-pro.html', 'dark-app-report.html']) {
             if (!fs.existsSync(file)) continue;
             const html = fs.readFileSync(file, 'utf8');
-            for (const match of html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)) {
+            for (const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)) {
               if (match[1].trim()) new vm.Script(match[1], { filename: file });
             }
           }
