@@ -52,6 +52,24 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Validate application JavaScript
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=commonjs <<'NODE'
+          const fs = require('fs');
+          const vm = require('vm');
+          for (const file of ['app.html', 'index.html', 'admin.html', 'command-center.html', 'workspace.html', 'dark-reports-pro.html', 'dark-app-report.html']) {
+            if (!fs.existsSync(file)) continue;
+            const html = fs.readFileSync(file, 'utf8');
+            for (const match of html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)) {
+              if (match[1].trim()) new vm.Script(match[1], { filename: file });
+            }
+          }
+          new vm.Script(fs.readFileSync('src/index.js', 'utf8'), { filename: 'src/index.js' });
+          console.log('Inline application scripts and API syntax validated.');
+          NODE
+
       - name: Ensure D1 database, schema, Pages bindings, and JWT secret
         shell: bash
         run: |
@@ -98,3 +116,13 @@ jobs:
 
       - name: Deploy website, API, and configured bindings
         run: npx --yes wrangler@4 pages deploy .pages-dist --project-name=dark-emperor --branch=main
+
+      - name: Smoke test deployed Pages API
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if curl --fail --silent --show-error https://dark-emperor.pages.dev/api/health -o health.json; then break; fi
+            sleep 5
+          done
+          node -e 'const h=require("./health.json");if(h.ok!==true||h.service!=="DARK REPORTS PRO API")process.exit(1);console.log("Pages API health check passed; database binding:",h.database,"AI binding:",h.ai)'
