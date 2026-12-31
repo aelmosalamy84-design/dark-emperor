@@ -17,7 +17,7 @@ export default {async fetch(req,env){
  const u=new URL(req.url),path=u.pathname;
  if(path==="/api/health")return json({ok:true,service:"DARK REPORTS PRO API",database:!!env.DB,ai:!!env.AI},200,origin);
  if(path==="/api/register"&&req.method==="POST"){
-  const {email,password}=await req.json();if(!email||!/^\\S+@\\S+\\.\\S+$/.test(email)||!password||password.length<12)return json({error:"استخدم بريداً صحيحاً وكلمة مرور لا تقل عن 12 حرفاً."},400,origin);
+  const {email,password}=await req.json();if(!email||!/^\S+@\S+\.\S+$/.test(email)||!password||password.length<12)return json({error:"استخدم بريداً صحيحاً وكلمة مرور لا تقل عن 12 حرفاً."},400,origin);
   const id=crypto.randomUUID(),salt=crypto.randomUUID(),pw=await hashPassword(password,salt);
   try{await env.DB.prepare("INSERT INTO users(id,email,password_hash,role) VALUES(?,?,?,'customer')").bind(id,email.toLowerCase(),salt+":"+pw).run()}catch{return json({error:"البريد مسجل بالفعل."},409,origin)}
   const jwt=await token({sub:id,email:email.toLowerCase(),role:"customer",exp:Date.now()/1000+86400*7},env);return json({token:jwt,user:{id,email,role:"customer"}},201,origin)
