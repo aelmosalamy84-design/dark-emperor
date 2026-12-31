@@ -1,7 +1,6 @@
 -- Complete schema required by the current DARK EMPEROR API.
 -- Safe to apply to an existing D1 database; all additions are idempotent.
 
-ALTER TABLE reports ADD COLUMN board_key TEXT NOT NULL DEFAULT 'dark_emperor';
 CREATE INDEX IF NOT EXISTS idx_reports_board_created ON reports(board_key, created_at);
 
 CREATE TABLE IF NOT EXISTS agency_accounts (
