@@ -1,8 +1,7 @@
 -- DARK EMPEROR API compatibility migration.
--- Adds the columns and tables referenced by server/src/index.ts.
+-- board_key is already added by 0002_shared_report_boards.sql in the deployed D1.
+-- Keep this migration safe for databases where agency tables may already exist.
 PRAGMA foreign_keys = ON;
-
-ALTER TABLE reports ADD COLUMN board_key TEXT NOT NULL DEFAULT 'dark_emperor';
 
 CREATE INDEX IF NOT EXISTS idx_reports_board_created
   ON reports(board_key, created_at DESC);
@@ -17,7 +16,6 @@ CREATE TABLE IF NOT EXISTS agency_accounts (
   status TEXT NOT NULL DEFAULT 'pending_authorization',
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE INDEX IF NOT EXISTS idx_agency_accounts_created
   ON agency_accounts(created_at DESC);
 
@@ -31,7 +29,6 @@ CREATE TABLE IF NOT EXISTS account_authorizations (
   consent_reference TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE INDEX IF NOT EXISTS idx_account_authorizations_active
   ON account_authorizations(account_id, status, expires_at);
 
@@ -44,7 +41,6 @@ CREATE TABLE IF NOT EXISTS report_account_links (
   status TEXT NOT NULL DEFAULT 'review_only',
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
-
 CREATE INDEX IF NOT EXISTS idx_report_account_links_report
   ON report_account_links(report_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_report_account_links_account
