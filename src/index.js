@@ -21,12 +21,15 @@ export default {async fetch(req,env){
   if(!env.DB)return json({error:"قاعدة البيانات غير مربوطة بالخدمة.",code:"DB_BINDING_MISSING"},503,origin);
   if(!env.JWT_SECRET)return json({error:"إعداد أمان تسجيل الدخول غير مكتمل على الخادم.",code:"JWT_SECRET_MISSING"},503,origin);
   const normalizedEmail=email.trim().toLowerCase();
-  const existing=await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(normalizedEmail).first();
+  let existing;
+  try{existing=await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(normalizedEmail).first()}
+  catch(e){console.error("DARK register lookup failed",String(e));return json({error:"تعذر قراءة جدول المستخدمين في قاعدة البيانات.",code:"REGISTER_DB_READ_FAILED"},503,origin)}
   if(existing)return json({error:"هذا البريد مسجل بالفعل. استخدم تسجيل الدخول.",code:"EMAIL_EXISTS"},409,origin);
-  const id=crypto.randomUUID(),salt=crypto.randomUUID(),pw=await hashPassword(password,salt);
+  const id=crypto.randomUUID(),salt=crypto.randomUUID();
+  let pw;try{pw=await hashPassword(password,salt)}catch(e){console.error("DARK register password hashing failed",String(e));return json({error:"تعذر تجهيز كلمة المرور على الخادم.",code:"REGISTER_HASH_FAILED"},500,origin)}
   try{await env.DB.prepare("INSERT INTO users(id,email,password_hash,role) VALUES(?,?,?,'customer')").bind(id,normalizedEmail,salt+":"+pw).run()}
-  catch(e){console.error("DARK register database insert failed",String(e));return json({error:"تعذر حفظ الحساب في قاعدة البيانات. حاول لاحقاً.",code:"REGISTER_DB_WRITE_FAILED"},500,origin)}
-  const jwt=await token({sub:id,email:normalizedEmail,role:"customer",exp:Date.now()/1000+86400*7},env);
+  catch(e){console.error("DARK register database insert failed",String(e));return json({error:"تعذر حفظ الحساب في قاعدة البيانات. راجع إعداد الجدول.",code:"REGISTER_DB_WRITE_FAILED"},500,origin)}
+  let jwt;try{jwt=await token({sub:id,email:normalizedEmail,role:"customer",exp:Date.now()/1000+86400*7},env)}catch(e){console.error("DARK register token signing failed",String(e));return json({error:"الحساب حُفظ لكن تعذر إنشاء جلسة الدخول. راجع إعداد JWT.",code:"REGISTER_TOKEN_FAILED"},500,origin)}
   return json({token:jwt,user:{id,email:normalizedEmail,role:"customer"}},201,origin)
  }
  if(path==="/api/login"&&req.method==="POST"){
@@ -34,8 +37,10 @@ export default {async fetch(req,env){
   let row;try{row=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind((email||"").trim().toLowerCase()).first()}catch(e){console.error("DARK login database lookup failed",String(e));return json({error:"تعذر الوصول إلى جدول المستخدمين.",code:"LOGIN_DB_READ_FAILED"},503,origin)}
   if(!row)return json({error:"لا يوجد حساب بهذا البريد. أنشئ حساباً جديداً أولاً.",code:"USER_NOT_FOUND"},404,origin);
   const [salt,stored]=String(row.password_hash||"").split(":");if(!salt||!stored)return json({error:"بيانات الحساب تحتاج مراجعة.",code:"INVALID_PASSWORD_RECORD"},500,origin);
-  if(await hashPassword(password||"",salt)!==stored)return json({error:"كلمة المرور غير صحيحة.",code:"INVALID_CREDENTIALS"},401,origin);
-  const jwt=await token({sub:row.id,email:row.email,role:row.role,exp:Date.now()/1000+86400*7},env);return json({token:jwt,user:{id:row.id,email:row.email,role:row.role}},200,origin)
+  let candidate;try{candidate=await hashPassword(password||"",salt)}catch(e){console.error("DARK login password verification failed",String(e));return json({error:"تعذر التحقق من كلمة المرور على الخادم.",code:"LOGIN_HASH_FAILED"},500,origin)}
+  if(candidate!==stored)return json({error:"كلمة المرور غير صحيحة.",code:"INVALID_CREDENTIALS"},401,origin);
+  let jwt;try{jwt=await token({sub:row.id,email:row.email,role:row.role,exp:Date.now()/1000+86400*7},env)}catch(e){console.error("DARK login token signing failed",String(e));return json({error:"تم التحقق من الحساب لكن تعذر إنشاء جلسة الدخول. راجع إعداد JWT.",code:"LOGIN_TOKEN_FAILED"},500,origin)}
+  return json({token:jwt,user:{id:row.id,email:row.email,role:row.role}},200,origin)
  }
  const user=await auth(req,env);if(!user)return json({error:"يلزم تسجيل الدخول."},401,origin);
  if(path==="/api/ops/engineer"&&req.method==="GET"){
