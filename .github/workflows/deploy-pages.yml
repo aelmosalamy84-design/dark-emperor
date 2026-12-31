@@ -127,4 +127,4 @@ jobs:
             if curl --fail --silent --show-error https://dark-emperor.pages.dev/api/health -o health.json; then break; fi
             sleep 5
           done
-          node -e 'const h=require("./health.json");if(h.ok!==true||h.service!=="DARK REPORTS PRO API")process.exit(1);console.log("Pages API health check passed; database binding:",h.database,"AI binding:",h.ai)'
+          node -e 'const h=require("./health.json");if(h.ok!==true||h.service!=="DARK EMPEROR · DARK REPORTS API"||h.database!=="connected") { console.error("Health check failed:",h); process.exit(1); } console.log("DARK EMPEROR API healthy; D1:",h.database,"AI binding:",h.ai)'
