@@ -66,7 +66,9 @@ jobs:
               if (match[1].trim()) new vm.Script(match[1], { filename: file });
             }
           }
-          new vm.Script(fs.readFileSync('src/index.js', 'utf8'), { filename: 'src/index.js' });
+          const { spawnSync } = require('child_process');
+          const apiCheck = spawnSync(process.execPath, ['--input-type=module', '--check'], { input: fs.readFileSync('src/index.js', 'utf8'), encoding: 'utf8' });
+          if (apiCheck.status !== 0) { process.stderr.write(apiCheck.stderr); process.exit(apiCheck.status || 1); }
           console.log('Inline application scripts and API syntax validated.');
           NODE
 
