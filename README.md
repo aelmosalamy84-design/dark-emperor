@@ -49,3 +49,9 @@
 - تمت إضافة `portal-nav.js` كشريط تنقل موحد يربط الصفحة الرئيسية ومركز القيادة ولوحة الإدارة ومركز البلاغات ومساحة المهندس.
 - يتم تحميل الشريط في صفحات الوحدات، ويُنسخ ضمن حزمة Cloudflare Pages بواسطة Workflow النشر.
 - هذا الربط يوحّد الوصول بين الواجهات، ولا يعني أن التخزين المحلي أصبح قاعدة بيانات مشتركة أو أن محرك AI أصبح متصلًا.
+
+
+## DARK CONTROL CENTER — integrated module
+- Open `dark-control-center.html` directly or from the main `index.html` homepage.
+- This is a module inside the existing DARK EMPEROR repository; no separate Replit project was created.
+- Current module stores links, review cards, and draft text in browser-local storage. Shared authentication, central D1 persistence, and live TikTok/provider APIs are not connected yet.
