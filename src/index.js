@@ -28,6 +28,30 @@ export default {async fetch(req,env){
   const jwt=await token({sub:row.id,email:row.email,role:row.role,exp:Date.now()/1000+86400*7},env);return json({token:jwt,user:{id:row.id,email:row.email,role:row.role}},200,origin)
  }
  const user=await auth(req,env);if(!user)return json({error:"يلزم تسجيل الدخول."},401,origin);
+ if(path==="/api/ops/engineer"&&req.method==="GET"){
+  const tables=["users","accounts","reports","customers","subscriptions","data_sources","jobs","audit_events","ai_proposals","agency_accounts","account_authorizations","emperor_reports","emperor_report_account_links","ops_health_checks"];
+  const checks=[];
+  for(const table of tables){
+   try{const row=await env.DB.prepare("SELECT COUNT(*) AS n FROM "+table).first();checks.push({name:table,status:"ok",detail:"متاح · "+Number(row?.n||0)+" سجل"})}
+   catch{checks.push({name:table,status:"missing_or_error",detail:"الجدول غير متاح أو يحتاج مراجعة"})}
+  }
+  const dbOk=checks.every(x=>x.status==="ok");
+  const aiOk=!!env.AI;
+  let aiReview="تم فحص البنية الأساسية.";
+  if(aiOk){
+   try{
+    const compact=checks.map(x=>({table:x.name,status:x.status,count:x.status==="ok"?Number((x.detail.match(/\d+/)||["0"])[0]):null}));
+    const review=await env.AI.run("@cf/meta/llama-3.1-8b-instruct",{messages:[
+     {role:"system",content:"أنت مهندس تشغيل لمنصة برمجية. قيّم نتائج فحص الجداول فقط. لا تدّعِ فحص خدمات خارج النتائج. اكتب ملخصاً عربياً موجزاً مع المخاطر والخطوة التالية، ولا تنفذ تغييرات."},
+     {role:"user",content:JSON.stringify({database:dbOk?"reachable":"partial",tables:compact})}
+    ],max_tokens:300});
+    aiReview=review.response||review.output_text||aiReview;
+   }catch{aiReview="ميزة AI مرتبطة لكن تعذر إكمال مراجعة المهندس في هذه المحاولة."}
+  }
+  const overall=dbOk&&aiOk?"healthy":"attention";
+  try{await env.DB.prepare("INSERT INTO ops_health_checks(id,service,status,database_status,details_json) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),"dark-emperor-pages",overall,dbOk?"connected":"partial",JSON.stringify({ai:aiOk,checks})).run()}catch{}
+  return json({ok:dbOk,summary:overall==="healthy"?"فحص المهندس اكتمل: القاعدة والجداول الأساسية والذكاء الاصطناعي متاحة.":"فحص المهندس اكتمل ويحتاج مراجعة بعض المكونات.",database:dbOk?"connected":"partial",ai:aiOk,checks,ai_review:aiReview},200,origin)
+ }
  if(path==="/api/me")return json({user},200,origin);
  if(path==="/api/analyze"&&req.method==="POST"){
   const {url,evidence}=await req.json();let validTikTok=false;try{const parsedUrl=new URL(url||"");validTikTok=parsedUrl.protocol==="https:"&&(parsedUrl.hostname==="tiktok.com"||parsedUrl.hostname.endsWith(".tiktok.com"))}catch{}if(!validTikTok||!evidence||evidence.length<12)return json({error:"أدخل رابط TikTok صحيحاً ووصفاً كافياً للأدلة."},400,origin);
