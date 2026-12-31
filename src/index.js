@@ -5,7 +5,7 @@ const cors = (origin) => ({
  "Vary": "Origin"
 });
 const json=(data,status=200,origin="*")=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8",...cors(origin)}});
-const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll("+","-").replaceAll("/","_").replace(/=+$/g,"");
 const fromB64u=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
 async function key(env){return crypto.subtle.importKey("raw",new TextEncoder().encode(env.JWT_SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"])}
 async function token(payload,env){const h=b64u(new TextEncoder().encode(JSON.stringify({alg:"HS256",typ:"JWT"})));const p=b64u(new TextEncoder().encode(JSON.stringify(payload)));const input=h+"."+p;const sig=await crypto.subtle.sign("HMAC",await key(env),new TextEncoder().encode(input));return input+"."+b64u(sig)}
@@ -18,9 +18,16 @@ export default {async fetch(req,env){
  if(path==="/api/health"){let database="unavailable";try{await env.DB.prepare("SELECT 1 AS ok").first();database="connected"}catch{}return json({ok:database==="connected",service:"DARK EMPEROR · DARK REPORTS API",database,ai:!!env.AI},database==="connected"?200:503,origin);}
  if(path==="/api/register"&&req.method==="POST"){
   const {email,password}=await req.json();if(!email||!/^\S+@\S+\.\S+$/.test(email)||!password||password.length<12)return json({error:"استخدم بريداً صحيحاً وكلمة مرور لا تقل عن 12 حرفاً."},400,origin);
+  if(!env.DB)return json({error:"قاعدة البيانات غير مربوطة بالخدمة.",code:"DB_BINDING_MISSING"},503,origin);
+  if(!env.JWT_SECRET)return json({error:"إعداد أمان تسجيل الدخول غير مكتمل على الخادم.",code:"JWT_SECRET_MISSING"},503,origin);
+  const normalizedEmail=email.trim().toLowerCase();
+  const existing=await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(normalizedEmail).first();
+  if(existing)return json({error:"هذا البريد مسجل بالفعل. استخدم تسجيل الدخول.",code:"EMAIL_EXISTS"},409,origin);
   const id=crypto.randomUUID(),salt=crypto.randomUUID(),pw=await hashPassword(password,salt);
-  try{await env.DB.prepare("INSERT INTO users(id,email,password_hash,role) VALUES(?,?,?,'customer')").bind(id,email.toLowerCase(),salt+":"+pw).run()}catch{return json({error:"البريد مسجل بالفعل."},409,origin)}
-  const jwt=await token({sub:id,email:email.toLowerCase(),role:"customer",exp:Date.now()/1000+86400*7},env);return json({token:jwt,user:{id,email,role:"customer"}},201,origin)
+  try{await env.DB.prepare("INSERT INTO users(id,email,password_hash,role) VALUES(?,?,?,'customer')").bind(id,normalizedEmail,salt+":"+pw).run()}
+  catch(e){console.error("DARK register database insert failed",String(e));return json({error:"تعذر حفظ الحساب في قاعدة البيانات. حاول لاحقاً.",code:"REGISTER_DB_WRITE_FAILED"},500,origin)}
+  const jwt=await token({sub:id,email:normalizedEmail,role:"customer",exp:Date.now()/1000+86400*7},env);
+  return json({token:jwt,user:{id,email:normalizedEmail,role:"customer"}},201,origin)
  }
  if(path==="/api/login"&&req.method==="POST"){
   const {email,password}=await req.json();const row=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind((email||"").toLowerCase()).first();if(!row)return json({error:"بيانات الدخول غير صحيحة."},401,origin);
@@ -69,5 +76,5 @@ export default {async fetch(req,env){
  if(path==="/api/accounts"&&req.method==="GET"){const rows=await env.DB.prepare("SELECT id,label,profile_url,created_at FROM accounts WHERE owner_id=? ORDER BY created_at DESC").bind(user.sub).all();return json({accounts:rows.results,count:rows.results.length},200,origin)}
  if(path==="/api/accounts"&&req.method==="POST"){const {label,url}=await req.json();if(!label)return json({error:"اسم الحساب مطلوب."},400,origin);const id=crypto.randomUUID();await env.DB.prepare("INSERT INTO accounts(id,owner_id,label,profile_url) VALUES(?,?,?,?)").bind(id,user.sub,label,url||null).run();return json({id},201,origin)}
  return json({error:"المسار غير موجود."},404,origin)
- }catch(e){return json({error:"حدث خطأ داخلي.",detail:env.ENVIRONMENT==="development"?String(e):undefined},500,origin)}
+ }catch(e){console.error("DARK API request failed",{path:new URL(req.url).pathname,error:String(e)});return json({error:"تعذر إكمال العملية بسبب خطأ داخلي في الخادم.",code:"INTERNAL_SERVER_ERROR"},500,origin)}
 }};
