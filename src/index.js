@@ -15,7 +15,7 @@ export default {async fetch(req,env){
  const origin=req.headers.get("Origin")||"*";if(req.method==="OPTIONS")return new Response(null,{headers:cors(origin)});
  try{
  const u=new URL(req.url),path=u.pathname;
- if(path==="/api/health"){let database="unavailable";try{await env.DB.prepare("SELECT 1 AS ok").first();database="connected"}catch{}return json({ok:database==="connected",service:"DARK EMPEROR · DARK REPORTS API",database,ai:!!env.AI},database==="connected"?200:503,origin);}
+ if(path==="/api/health"){let database="unavailable",usersTable="unchecked";try{await env.DB.prepare("SELECT 1 AS ok").first();database="connected";await env.DB.prepare("SELECT id FROM users LIMIT 1").first();usersTable="ready"}catch(e){console.error("DARK health database check failed",String(e));if(database==="connected")usersTable="error"}const jwtConfigured=typeof env.JWT_SECRET==="string"&&env.JWT_SECRET.length>0;const ok=database==="connected"&&usersTable==="ready"&&jwtConfigured;return json({ok,service:"DARK EMPEROR · DARK REPORTS API",database,users_table:usersTable,jwt_configured:jwtConfigured,ai:!!env.AI},ok?200:503,origin);}
  if(path==="/api/register"&&req.method==="POST"){
   const {email,password}=await req.json();if(!email||!/^\S+@\S+\.\S+$/.test(email)||!password||password.length<12)return json({error:"استخدم بريداً صحيحاً وكلمة مرور لا تقل عن 12 حرفاً."},400,origin);
   if(!env.DB)return json({error:"قاعدة البيانات غير مربوطة بالخدمة.",code:"DB_BINDING_MISSING"},503,origin);
@@ -30,8 +30,11 @@ export default {async fetch(req,env){
   return json({token:jwt,user:{id,email:normalizedEmail,role:"customer"}},201,origin)
  }
  if(path==="/api/login"&&req.method==="POST"){
-  const {email,password}=await req.json();const row=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind((email||"").toLowerCase()).first();if(!row)return json({error:"بيانات الدخول غير صحيحة."},401,origin);
-  const [salt,stored]=row.password_hash.split(":");if(await hashPassword(password||"",salt)!==stored)return json({error:"بيانات الدخول غير صحيحة."},401,origin);
+  const {email,password}=await req.json();if(!env.DB)return json({error:"قاعدة البيانات غير مربوطة بالخدمة.",code:"DB_BINDING_MISSING"},503,origin);if(!env.JWT_SECRET)return json({error:"إعداد أمان تسجيل الدخول غير مكتمل على الخادم.",code:"JWT_SECRET_MISSING"},503,origin);
+  let row;try{row=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind((email||"").trim().toLowerCase()).first()}catch(e){console.error("DARK login database lookup failed",String(e));return json({error:"تعذر الوصول إلى جدول المستخدمين.",code:"LOGIN_DB_READ_FAILED"},503,origin)}
+  if(!row)return json({error:"لا يوجد حساب بهذا البريد. أنشئ حساباً جديداً أولاً.",code:"USER_NOT_FOUND"},404,origin);
+  const [salt,stored]=String(row.password_hash||"").split(":");if(!salt||!stored)return json({error:"بيانات الحساب تحتاج مراجعة.",code:"INVALID_PASSWORD_RECORD"},500,origin);
+  if(await hashPassword(password||"",salt)!==stored)return json({error:"كلمة المرور غير صحيحة.",code:"INVALID_CREDENTIALS"},401,origin);
   const jwt=await token({sub:row.id,email:row.email,role:row.role,exp:Date.now()/1000+86400*7},env);return json({token:jwt,user:{id:row.id,email:row.email,role:row.role}},200,origin)
  }
  const user=await auth(req,env);if(!user)return json({error:"يلزم تسجيل الدخول."},401,origin);
