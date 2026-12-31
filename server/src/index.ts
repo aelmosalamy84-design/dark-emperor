@@ -67,7 +67,7 @@ export default {
           reply = "الرابط غير صالح. أرسل /new متبوعًا برابط يبدأ بـ https://";
         } else {
           const id = crypto.randomUUID();
-          await env.DB.prepare("INSERT INTO reports (id, report_type, subject_ref, status, result_json, board_key) VALUES (?, 'telegram_intake', ?, 'needs_details', ?, 'dark_emperor')")
+          await env.DB.prepare("INSERT INTO emperor_reports (id, report_type, subject_ref, status, result_json, board_key) VALUES (?, 'telegram_intake', ?, 'needs_details', ?, 'dark_emperor')")
             .bind(id, subject, JSON.stringify({ intake: "telegram", chatId: String(chatId), stage: "awaiting_description" })).run();
           await env.DB.prepare("INSERT INTO audit_events (id, action, resource_type, resource_id, metadata_json) VALUES (?, 'telegram_report_intake_created', 'report', ?, ?)")
             .bind(crypto.randomUUID(), id, JSON.stringify({ channel: "telegram", chatId: String(chatId) })).run();
@@ -80,14 +80,14 @@ export default {
         if (!/^[0-9a-f-]{36}$/i.test(reportId) || description.length < 12 || description.length > 3000) {
           reply = "الصيغة: /describe رقم_المسودة وصف الوقائع (12 إلى 3000 حرف).";
         } else {
-          const draft = await env.DB.prepare("SELECT result_json FROM reports WHERE id = ? AND report_type = 'telegram_intake'").bind(reportId).first<{ result_json: string | null }>();
+          const draft = await env.DB.prepare("SELECT result_json FROM emperor_reports WHERE id = ? AND report_type = 'telegram_intake'").bind(reportId).first<{ result_json: string | null }>();
           let intake: Record<string, unknown> = {};
           try { intake = JSON.parse(draft?.result_json || "{}") as Record<string, unknown>; } catch {}
           if (!draft || String(intake.chatId || "") !== String(chatId)) {
             reply = "لم أجد مسودة بهذا الرقم مرتبطة بهذه المحادثة.";
           } else {
             const updated = { ...intake, description, stage: "ready_for_human_review", description_received_at: new Date().toISOString() };
-            await env.DB.prepare("UPDATE reports SET result_json = ?, status = 'needs_review' WHERE id = ?")
+            await env.DB.prepare("UPDATE emperor_reports SET result_json = ?, status = 'needs_review' WHERE id = ?")
               .bind(JSON.stringify(updated), reportId).run();
             await env.DB.prepare("INSERT INTO audit_events (id, action, resource_type, resource_id, metadata_json) VALUES (?, 'telegram_report_description_added', 'report', ?, ?)")
               .bind(crypto.randomUUID(), reportId, JSON.stringify({ channel: "telegram", chatId: String(chatId) })).run();
@@ -118,8 +118,8 @@ export default {
       const board = url.searchParams.get("board");
       if (board && !["dark_emperor", "dark_reports_pro"].includes(board)) return json({ error: "invalid_board" }, 400, origin);
       const query = board
-        ? env.DB.prepare("SELECT id, customer_id, report_type, subject_ref, status, result_json, board_key, created_at FROM reports WHERE board_key = ? ORDER BY created_at DESC LIMIT 200").bind(board)
-        : env.DB.prepare("SELECT id, customer_id, report_type, subject_ref, status, result_json, board_key, created_at FROM reports ORDER BY created_at DESC LIMIT 200");
+        ? env.DB.prepare("SELECT id, customer_id, report_type, subject_ref, status, result_json, board_key, created_at FROM emperor_reports WHERE board_key = ? ORDER BY created_at DESC LIMIT 200").bind(board)
+        : env.DB.prepare("SELECT id, customer_id, report_type, subject_ref, status, result_json, board_key, created_at FROM emperor_reports ORDER BY created_at DESC LIMIT 200");
       const rows = await query.all();
       return json({ reports: rows.results ?? [] }, 200, origin);
     }
@@ -131,7 +131,7 @@ export default {
       }
       const id = crypto.randomUUID();
       const resultJson = body.result === undefined ? null : JSON.stringify(body.result);
-      await env.DB.prepare("INSERT INTO reports (id, customer_id, report_type, subject_ref, status, result_json, board_key) VALUES (?, ?, ?, ?, 'queued', ?, ?)")
+      await env.DB.prepare("INSERT INTO emperor_reports (id, customer_id, report_type, subject_ref, status, result_json, board_key) VALUES (?, ?, ?, ?, 'queued', ?, ?)")
         .bind(id, body.customerId || null, body.reportType.slice(0, 80), body.subjectRef.slice(0, 1000), resultJson, body.board).run();
       await env.DB.prepare("INSERT INTO audit_events (id, action, resource_type, resource_id, metadata_json) VALUES (?, 'report_created', 'report', ?, ?)")
         .bind(crypto.randomUUID(), id, JSON.stringify({ board: body.board, reportType: body.reportType })).run();
@@ -198,7 +198,7 @@ export default {
 
     if (url.pathname === "/api/admin/report-account-links" && request.method === "GET") {
       const rows = await env.DB.prepare(
-        "SELECT l.id, l.report_id, l.account_id, a.username, l.purpose, l.status, l.created_at FROM report_account_links l JOIN agency_accounts a ON a.id = l.account_id ORDER BY l.created_at DESC LIMIT 300"
+        "SELECT l.id, l.report_id, l.account_id, a.username, l.purpose, l.status, l.created_at FROM emperor_report_account_links l JOIN agency_accounts a ON a.id = l.account_id ORDER BY l.created_at DESC LIMIT 300"
       ).all();
       return json({ links: rows.results ?? [] }, 200, origin);
     }
@@ -206,7 +206,7 @@ export default {
     if (url.pathname === "/api/admin/report-account-links" && request.method === "POST") {
       const body = await request.json().catch(() => null) as { reportId?: string; accountId?: string; purpose?: string } | null;
       if (!body?.reportId || !body.accountId || !body.purpose) return json({ error: "report_account_and_purpose_required" }, 400, origin);
-      const report = await env.DB.prepare("SELECT id FROM reports WHERE id = ?").bind(body.reportId).first();
+      const report = await env.DB.prepare("SELECT id FROM emperor_reports WHERE id = ?").bind(body.reportId).first();
       if (!report) return json({ error: "report_not_found" }, 404, origin);
       const authorization = await env.DB.prepare(
         "SELECT id FROM account_authorizations WHERE account_id = ? AND status = 'active' AND (starts_at IS NULL OR starts_at <= CURRENT_TIMESTAMP) AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP) ORDER BY created_at DESC LIMIT 1"
@@ -214,7 +214,7 @@ export default {
       if (!authorization) return json({ error: "active_authorization_required" }, 403, origin);
       const id = crypto.randomUUID();
       await env.DB.prepare(
-        "INSERT INTO report_account_links (id, report_id, account_id, authorization_id, purpose, status) VALUES (?, ?, ?, ?, ?, 'review_only')"
+        "INSERT INTO emperor_report_account_links (id, report_id, account_id, authorization_id, purpose, status) VALUES (?, ?, ?, ?, ?, 'review_only')"
       ).bind(id, body.reportId, body.accountId, authorization.id, body.purpose.slice(0, 1000)).run();
       await env.DB.prepare(
         "INSERT INTO audit_events (id, action, resource_type, resource_id, metadata_json) VALUES (?, 'report_account_linked', 'report', ?, ?)"
@@ -225,7 +225,7 @@ export default {
     if (url.pathname === "/api/admin/overview" && request.method === "GET") {
       try {
         const [reports, sources, jobs] = await Promise.all([
-          env.DB.prepare("SELECT COUNT(*) AS count FROM reports").first(),
+          env.DB.prepare("SELECT COUNT(*) AS count FROM emperor_reports").first(),
           env.DB.prepare("SELECT COUNT(*) AS count FROM data_sources WHERE enabled = 1").first(),
           env.DB.prepare("SELECT COUNT(*) AS count FROM jobs WHERE status = 'queued'").first()
         ]);
