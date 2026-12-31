@@ -10,7 +10,7 @@ const fromB64u=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"="
 async function key(env){return crypto.subtle.importKey("raw",new TextEncoder().encode(env.JWT_SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"])}
 async function token(payload,env){const h=b64u(new TextEncoder().encode(JSON.stringify({alg:"HS256",typ:"JWT"})));const p=b64u(new TextEncoder().encode(JSON.stringify(payload)));const input=h+"."+p;const sig=await crypto.subtle.sign("HMAC",await key(env),new TextEncoder().encode(input));return input+"."+b64u(sig)}
 async function auth(req,env){const t=(req.headers.get("Authorization")||"").replace(/^Bearer /i,"");if(!t)return null;const [h,p,s]=t.split(".");if(!h||!p||!s)return null;const ok=await crypto.subtle.verify("HMAC",await key(env),fromB64u(s),new TextEncoder().encode(h+"."+p));if(!ok)return null;const u=JSON.parse(new TextDecoder().decode(fromB64u(p)));return u.exp>Date.now()/1000?u:null}
-async function hashPassword(password,salt){const material=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:210000,hash:"SHA-256"},material,256);return b64u(bits)}
+async function hashPassword(password,salt,iterations=100000){const material=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations,hash:"SHA-256"},material,256);return b64u(bits)}
 export default {async fetch(req,env){
  const origin=req.headers.get("Origin")||"*";if(req.method==="OPTIONS")return new Response(null,{headers:cors(origin)});
  try{
@@ -37,7 +37,7 @@ export default {async fetch(req,env){
   let row;try{row=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind((email||"").trim().toLowerCase()).first()}catch(e){console.error("DARK login database lookup failed",String(e));return json({error:"تعذر الوصول إلى جدول المستخدمين.",code:"LOGIN_DB_READ_FAILED"},503,origin)}
   if(!row)return json({error:"لا يوجد حساب بهذا البريد. أنشئ حساباً جديداً أولاً.",code:"USER_NOT_FOUND"},404,origin);
   const [salt,stored]=String(row.password_hash||"").split(":");if(!salt||!stored)return json({error:"بيانات الحساب تحتاج مراجعة.",code:"INVALID_PASSWORD_RECORD"},500,origin);
-  let candidate;try{candidate=await hashPassword(password||"",salt)}catch(e){console.error("DARK login password verification failed",String(e));return json({error:"تعذر التحقق من كلمة المرور على الخادم.",code:"LOGIN_HASH_FAILED"},500,origin)}
+  let candidate;try{candidate=await hashPassword(password||"",salt,100000);if(candidate!==stored)candidate=await hashPassword(password||"",salt,210000)}catch(e){console.error("DARK login password verification failed",String(e));return json({error:"تعذر التحقق من كلمة المرور على الخادم.",code:"LOGIN_HASH_FAILED"},500,origin)}
   if(candidate!==stored)return json({error:"كلمة المرور غير صحيحة.",code:"INVALID_CREDENTIALS"},401,origin);
   let jwt;try{jwt=await token({sub:row.id,email:row.email,role:row.role,exp:Date.now()/1000+86400*7},env)}catch(e){console.error("DARK login token signing failed",String(e));return json({error:"تم التحقق من الحساب لكن تعذر إنشاء جلسة الدخول. راجع إعداد JWT.",code:"LOGIN_TOKEN_FAILED"},500,origin)}
   return json({token:jwt,user:{id:row.id,email:row.email,role:row.role}},200,origin)
