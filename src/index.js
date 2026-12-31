@@ -15,7 +15,7 @@ export default {async fetch(req,env){
  const origin=req.headers.get("Origin")||"*";if(req.method==="OPTIONS")return new Response(null,{headers:cors(origin)});
  try{
  const u=new URL(req.url),path=u.pathname;
- if(path==="/api/health")return json({ok:true,service:"DARK REPORTS PRO API",database:!!env.DB,ai:!!env.AI},200,origin);
+ if(path==="/api/health"){let database="unavailable";try{await env.DB.prepare("SELECT 1 AS ok").first();database="connected"}catch{}return json({ok:database==="connected",service:"DARK EMPEROR · DARK REPORTS API",database,ai:!!env.AI},database==="connected"?200:503,origin);}
  if(path==="/api/register"&&req.method==="POST"){
   const {email,password}=await req.json();if(!email||!/^\S+@\S+\.\S+$/.test(email)||!password||password.length<12)return json({error:"استخدم بريداً صحيحاً وكلمة مرور لا تقل عن 12 حرفاً."},400,origin);
   const id=crypto.randomUUID(),salt=crypto.randomUUID(),pw=await hashPassword(password,salt);
