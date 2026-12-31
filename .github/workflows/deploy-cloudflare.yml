@@ -65,12 +65,12 @@ jobs:
       - name: Apply D1 migrations
         run: npx --yes wrangler@4 d1 migrations apply dark-emperor-db --remote --config wrangler.ci.toml
 
+      - name: Deploy Worker
+        run: npx --yes wrangler@4 deploy --config wrangler.ci.toml
+
       - name: Set encrypted Worker admin secret
         shell: bash
         run: printf '%s' "$ADMIN_API_KEY" | npx --yes wrangler@4 secret put ADMIN_API_KEY --config wrangler.ci.toml
-
-      - name: Deploy Worker
-        run: npx --yes wrangler@4 deploy --config wrangler.ci.toml
 
       - name: Remove temporary config
         if: always()
