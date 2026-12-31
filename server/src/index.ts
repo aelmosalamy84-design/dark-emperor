@@ -263,7 +263,7 @@ export default {
       return json({ id, jobType: body.jobType, status: "queued", execution: "not_started" }, 201, origin);
     }
 
-    const cancelJobMatch = url.pathname.match(/^\\/api\\/admin\\/jobs\\/([0-9a-f-]{36})\\/cancel$/i);
+    const cancelJobMatch = url.pathname.match(/^\/api\/admin\/jobs\/([0-9a-f-]{36})\/cancel$/i);
     if (cancelJobMatch && request.method === "POST") {
       const id = cancelJobMatch[1];
       const result = await env.DB.prepare(
